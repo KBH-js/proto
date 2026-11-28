@@ -1,5 +1,5 @@
 /**
- * In-memory Nova dataset + async selectors.
+ * In-memory cloud compute dataset + async selectors.
  *
  * The single source of truth behind BOTH transports (MSW handlers and the
  * embedded facade), so the data is identical whether the app runs standalone
@@ -7,11 +7,11 @@
  *
  * Deterministic (no randomness) so tests are reproducible. Selectors return
  * Promises with artificial latency; when `outage` is set they reject, which
- * drives the TanStack Query loading → error → retry → recovery demo.
+ * drives the TanStack Query loading, error, retry, and recovery flow.
  *
  * Fixed IPs intentionally match remote-network's floating-IP fixed IPs
- * (e.g. 192.168.10.24 ↔ fip 203.0.113.10) so the two OpenStack dashboards
- * tell one coherent story.
+ * (e.g. 192.168.10.24 ↔ fip 203.0.113.10) so the two cloud dashboards stay
+ * consistent with each other.
  */
 import type {
   Server,
@@ -39,10 +39,10 @@ export function setLatency(ms: number): void {
   latencyMs = ms;
 }
 
-class NovaApiError extends Error {
+class ComputeApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
-    this.name = 'NovaApiError';
+    this.name = 'ComputeApiError';
   }
 }
 
@@ -51,7 +51,7 @@ function respond<T>(value: T): Promise<T> {
   return new Promise((resolve, reject) => {
     const done = () =>
       outage
-        ? reject(new NovaApiError(503, 'Nova control plane unreachable (simulated outage)'))
+        ? reject(new ComputeApiError(503, 'Compute control plane unreachable (simulated outage)'))
         : resolve(value);
     if (latencyMs <= 0) done();
     else setTimeout(done, latencyMs);
@@ -90,7 +90,7 @@ const hypervisors: Hypervisor[] = [
 const servers: Server[] = [
   {
     id: 'srv-0001', name: 'web-a-01', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
-    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-01', availabilityZone: 'nova',
+    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-01', availabilityZone: 'az-a',
     keyName: 'a-deploy', locked: false, tenant: 'project-a', launchedAt: '2026-05-02T09:14:00Z',
     addresses: [
       { network: 'tenant-a-net', ip: '192.168.10.24', type: 'fixed', version: 4 },
@@ -99,7 +99,7 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0002', name: 'web-a-02', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
-    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-02', availabilityZone: 'nova',
+    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-02', availabilityZone: 'az-a',
     keyName: 'a-deploy', locked: false, tenant: 'project-a', launchedAt: '2026-05-02T09:16:00Z',
     addresses: [
       { network: 'tenant-a-net', ip: '192.168.10.31', type: 'fixed', version: 4 },
@@ -108,7 +108,7 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0003', name: 'db-a-01', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
-    flavorId: 'flv-0005', imageName: 'postgres-16-golden', host: 'compute-01', availabilityZone: 'nova',
+    flavorId: 'flv-0005', imageName: 'postgres-16-golden', host: 'compute-01', availabilityZone: 'az-a',
     keyName: 'a-deploy', locked: true, tenant: 'project-a', launchedAt: '2026-04-18T02:40:00Z',
     addresses: [
       { network: 'tenant-a-net', ip: '192.168.10.77', type: 'fixed', version: 4 },
@@ -118,7 +118,7 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0004', name: 'api-b-01', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
-    flavorId: 'flv-0002', imageName: 'rocky-9', host: 'compute-02', availabilityZone: 'nova',
+    flavorId: 'flv-0002', imageName: 'rocky-9', host: 'compute-02', availabilityZone: 'az-a',
     keyName: 'b-ops', locked: false, tenant: 'project-b', launchedAt: '2026-05-20T11:03:00Z',
     addresses: [
       { network: 'tenant-b-net', ip: '192.168.20.14', type: 'fixed', version: 4 },
@@ -127,7 +127,7 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0005', name: 'worker-b-01', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
-    flavorId: 'flv-0003', imageName: 'rocky-9', host: 'compute-03', availabilityZone: 'nova',
+    flavorId: 'flv-0003', imageName: 'rocky-9', host: 'compute-03', availabilityZone: 'az-a',
     keyName: 'b-ops', locked: false, tenant: 'project-b', launchedAt: '2026-06-01T08:22:00Z',
     addresses: [
       { network: 'tenant-b-net', ip: '192.168.20.55', type: 'fixed', version: 4 },
@@ -136,7 +136,7 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0006', name: 'batch-b-01', status: 'SHUTOFF', powerState: 'SHUTDOWN', taskState: null,
-    flavorId: 'flv-0002', imageName: 'rocky-9', host: 'compute-01', availabilityZone: 'nova',
+    flavorId: 'flv-0002', imageName: 'rocky-9', host: 'compute-01', availabilityZone: 'az-a',
     keyName: 'b-ops', locked: false, tenant: 'project-b', launchedAt: '2026-03-11T22:05:00Z',
     addresses: [{ network: 'tenant-b-net', ip: '192.168.20.61', type: 'fixed', version: 4 }],
   },
@@ -151,19 +151,19 @@ const servers: Server[] = [
   },
   {
     id: 'srv-0008', name: 'build-c-01', status: 'BUILD', powerState: 'NOSTATE', taskState: 'spawning',
-    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-03', availabilityZone: 'nova',
+    flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-03', availabilityZone: 'az-a',
     keyName: null, locked: false, tenant: 'project-c', launchedAt: '2026-07-15T01:12:00Z',
     addresses: [],
   },
   {
     id: 'srv-0009', name: 'legacy-app-01', status: 'ERROR', powerState: 'CRASHED', taskState: null,
-    flavorId: 'flv-0001', imageName: 'centos-7', host: 'compute-04', availabilityZone: 'nova',
+    flavorId: 'flv-0001', imageName: 'centos-7', host: 'compute-04', availabilityZone: 'az-a',
     keyName: null, locked: false, tenant: 'project-legacy', launchedAt: '2025-11-30T13:45:00Z',
     addresses: [{ network: 'legacy-net', ip: '192.168.99.12', type: 'fixed', version: 4 }],
   },
   {
     id: 'srv-0010', name: 'sec-dmz-01', status: 'PAUSED', powerState: 'PAUSED', taskState: null,
-    flavorId: 'flv-0001', imageName: 'hardened-alpine', host: 'compute-01', availabilityZone: 'nova',
+    flavorId: 'flv-0001', imageName: 'hardened-alpine', host: 'compute-01', availabilityZone: 'az-a',
     keyName: 'sec-audit', locked: true, tenant: 'project-sec', launchedAt: '2026-01-22T16:30:00Z',
     addresses: [{ network: 'dmz-net', ip: '172.16.0.5', type: 'fixed', version: 4 }],
   },

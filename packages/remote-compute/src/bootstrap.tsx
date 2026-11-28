@@ -8,7 +8,7 @@ import App from './App';
  * Standalone Mode Bootstrap (async boundary target of main.tsx).
  *
  * Starts the MSW service worker so the standalone page performs real
- * `/api/nova/*` REST (visible in DevTools), then flips `__PROTO_COMPUTE_MSW__`
+ * `/api/compute/*` REST (visible in DevTools), then flips `__PROTO_COMPUTE_MSW__`
  * so the api facade uses the fetch transport. If the worker can't start (e.g.
  * missing service worker file) it degrades to the in-memory transport.
  */

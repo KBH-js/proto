@@ -61,9 +61,8 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
 /** Bottom-right system notifications (Module Federation events, etc.) */
 export function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
-  // Mounted at the app root, OUTSIDE the shell's `.dark` scope — re-scope the
-  // theme here (same reason FirstRunTour does) or every dark: variant and the
-  // .dark .glass-chrome override silently stay on the light look.
+  // Mounted at the app root, outside the shell's `.dark` scope — re-scope the
+  // theme here so `dark:` variants and `.dark .glass-chrome` stay in sync.
   const theme = usePrefsStore((state) => state.theme);
 
   // Always mounted (no early return) so assistive tech reliably announces

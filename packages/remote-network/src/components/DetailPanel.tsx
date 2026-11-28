@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { networkApi } from '../data/networkApi';
-import type { NeutronNetwork } from '../data/types';
+import type { CloudNetwork } from '../data/types';
 import type { TFunction } from '../i18n';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
@@ -11,7 +11,7 @@ import { LoadingRows, ErrorState, EmptyState } from './states';
  * only the ports (summary/networks stay cached), and revisiting a network is
  * instant from cache.
  */
-export function DetailPanel({ network, t }: { network: NeutronNetwork | null; t: TFunction }) {
+export function DetailPanel({ network, t }: { network: CloudNetwork | null; t: TFunction }) {
   const portsQ = useQuery({
     queryKey: ['ports', network?.id],
     queryFn: () => networkApi.listPorts(network!.id),

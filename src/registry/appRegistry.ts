@@ -4,7 +4,6 @@ import { AppConfig } from '../types/window.types';
 import { AboutApp } from '../apps/AboutApp';
 import { ResumeApp } from '../apps/ResumeApp';
 import { FederationInspectorApp } from '../apps/FederationInspectorApp';
-import { DesignTokensApp } from '../apps/DesignTokensApp';
 import { registerAppRemotes, RemoteRegistration } from '../federation/runtime';
 import { fetchAppCatalog, resolveEntryUrl, CatalogApp } from '../federation/catalog';
 import { federationLogger, useToastStore } from '../store/toastStore';
@@ -60,7 +59,7 @@ const staticEntries: Record<string, AppRegistryEntry> = {
       componentType: 'about',
       title: 'About',
       icon: 'info', // lucide icon name
-      defaultSize: { w: 560, h: 660 },
+      defaultSize: { w: 680, h: 720 },
     },
   },
 
@@ -87,20 +86,7 @@ const staticEntries: Record<string, AppRegistryEntry> = {
       componentType: 'inspector',
       title: 'Inspector',
       icon: 'monitor', // lucide icon name (already in appIconMap)
-      defaultSize: { w: 560, h: 560 },
-    },
-  },
-
-  /**
-   * Design Tokens - 3-layer token gallery + raw-color lint guardrail demo
-   */
-  tokens: {
-    component: DesignTokensApp,
-    defaultConfig: {
-      componentType: 'tokens',
-      title: 'Design Tokens',
-      icon: 'palette', // lucide icon name (added to appIconMap)
-      defaultSize: { w: 760, h: 660 },
+      defaultSize: { w: 600, h: 580 },
     },
   },
 };

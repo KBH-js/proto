@@ -1,4 +1,4 @@
-import type { NeutronNetwork } from '../data/types';
+import type { CloudNetwork } from '../data/types';
 import type { TFunction } from '../i18n';
 import { StatusBadge } from './StatusBadge';
 
@@ -17,7 +17,7 @@ export function NetworkTable({
   onSelect,
   t,
 }: {
-  networks: NeutronNetwork[];
+  networks: CloudNetwork[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   t: TFunction;

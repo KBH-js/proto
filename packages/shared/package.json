@@ -1,7 +1,7 @@
 {
   "name": "@proto/shared",
   "version": "0.0.1",
-  "description": "Shared theme tokens and utilities for the Proto OS",
+  "description": "Shared theme tokens and utilities for KBH-Desktop",
   "main": "theme.js",
   "types": "theme.d.ts",
   "type": "module",

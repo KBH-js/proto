@@ -2,17 +2,14 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
 /**
- * User shell preferences — locale + theme.
+ * User shell preferences (locale and theme).
  *
- * This is the single source of truth for the two shell-wide toggles and the
- * contract other tiers (domain apps, About rewrite) build against:
+ * Single source of truth for shell-wide toggles:
  *   - i18n reads `locale` via `useTranslation()` (src/i18n)
  *   - the dark/light shell reads `theme` (WindowManagerLayout toggles a
  *     `dark` class on the shell root; Tailwind runs in darkMode:'class')
  *
- * Persisted to localStorage so the choice survives reloads. Defaults:
- * browser-language locale (first visit only — persisted picks win) + dark
- * (the portfolio's primary presentation).
+ * Persisted to localStorage so explicit choices survive reloads.
  */
 export type Locale = 'ko' | 'en';
 export type Theme = 'dark' | 'light';

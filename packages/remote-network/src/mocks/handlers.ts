@@ -6,7 +6,7 @@ import * as db from '../data/db';
  * browser worker (src/mocks/browser.ts) and by Vitest (node) contract tests.
  *
  * Patterns are host-agnostic (leading wildcard) so they match regardless of
- * origin — the app fetches root-relative "/api/neutron/...". db selectors carry
+ * origin — the app fetches root-relative "/api/network/...". db selectors carry
  * the latency and outage behavior; an armed outage surfaces here as a 503.
  */
 
@@ -23,11 +23,11 @@ async function ok<T>(fn: () => Promise<T>): Promise<Response> {
 }
 
 export const handlers = [
-  http.get('*/api/neutron/networks', () => ok(() => db.listNetworks())),
-  http.get('*/api/neutron/routers', () => ok(() => db.listRouters())),
-  http.get('*/api/neutron/floatingips', () => ok(() => db.listFloatingIps())),
-  http.get('*/api/neutron/networks/:id/ports', ({ params }) =>
+  http.get('*/api/network/networks', () => ok(() => db.listNetworks())),
+  http.get('*/api/network/routers', () => ok(() => db.listRouters())),
+  http.get('*/api/network/floatingips', () => ok(() => db.listFloatingIps())),
+  http.get('*/api/network/networks/:id/ports', ({ params }) =>
     ok(() => db.listPorts(String(params.id))),
   ),
-  http.get('*/api/neutron/summary', () => ok(() => db.getSummary())),
+  http.get('*/api/network/summary', () => ok(() => db.getSummary())),
 ];

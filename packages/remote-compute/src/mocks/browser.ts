@@ -3,7 +3,7 @@ import { handlers } from './handlers';
 
 /**
  * MSW service worker for STANDALONE dev only. Started from bootstrap.tsx so the
- * standalone page performs real `/api/nova/*` REST (visible in DevTools).
+ * standalone page performs real `/api/compute/*` REST (visible in DevTools).
  *
  * Not used when embedded in the host: a service worker can't be registered
  * cross-origin, so the api facade falls back to the in-memory db there.

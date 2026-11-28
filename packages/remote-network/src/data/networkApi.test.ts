@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { server } from '../../../../src/test/msw/server';
 import { handlers as networkHandlers } from '../mocks/handlers';
 import { fetchJson, networkApi } from './networkApi';
-import type { NeutronNetwork, NetworkSummary } from './types';
+import type { CloudNetwork, NetworkSummary } from './types';
 import * as db from './db';
 
 beforeEach(() => {
@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe('networkApi REST contract (MSW)', () => {
   it('fetchJson parses the mocked /networks endpoint', async () => {
-    const nets = await fetchJson<NeutronNetwork[]>('/networks');
+    const nets = await fetchJson<CloudNetwork[]>('/networks');
     expect(nets.length).toBeGreaterThan(0);
     expect(nets[0].id).toMatch(/^net-/);
   });

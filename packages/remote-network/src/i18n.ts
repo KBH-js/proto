@@ -15,7 +15,7 @@ export type Locale = 'ko' | 'en';
 
 const ko = {
   title: '네트워크 대시보드',
-  subtitle: 'OpenStack Neutron · 가상 네트워크 컨트롤 플레인',
+  subtitle: '클라우드 가상 네트워크 리소스 대시보드',
   refresh: '새로고침',
   simulateOutage: '장애 주입',
   outageArmed: '장애 주입됨',
@@ -59,7 +59,7 @@ const ko = {
   unassociated: '미할당',
   // states
   errorTitle: '데이터를 불러오지 못했습니다',
-  errorBody: 'Neutron 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
+  errorBody: '네트워크 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
   retry: '다시 시도',
   empty: '항목 없음',
 };
@@ -70,7 +70,7 @@ type Dict = typeof ko;
 
 const en: Dict = {
   title: 'Network Dashboard',
-  subtitle: 'OpenStack Neutron · virtual network control plane',
+  subtitle: 'Cloud virtual network resource dashboard',
   refresh: 'Refresh',
   simulateOutage: 'Simulate outage',
   outageArmed: 'Outage armed',
@@ -110,7 +110,7 @@ const en: Dict = {
   unassociated: 'Unassociated',
   errorTitle: 'Failed to load data',
   errorBody:
-    'Cannot reach the Neutron control plane. Disable the simulated outage and try again.',
+    'Cannot reach the network control plane. Disable the simulated outage and try again.',
   retry: 'Retry',
   empty: 'No items',
 };
