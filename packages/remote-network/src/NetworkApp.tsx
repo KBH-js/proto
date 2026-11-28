@@ -29,11 +29,11 @@ const queryClient = new QueryClient({
 });
 
 /**
- * Network dashboard remote (OpenStack Neutron narrative).
+ * Cloud network dashboard remote.
  *
- * Demonstrates a realistic REST UI over TanStack Query: per-resource queries
- * with independent loading/error states, cross-view caching, and a
- * "Simulate outage" toggle that arms failures to show error → retry → recovery.
+ * Uses per-resource TanStack Query queries with independent loading/error
+ * states, cross-view caching, and a "Simulate outage" toggle to exercise
+ * error, retry, and recovery flows.
  */
 export default function NetworkApp() {
   return (

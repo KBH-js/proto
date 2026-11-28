@@ -105,7 +105,7 @@ export function Taskbar() {
       </div>
 
       {/* System tray — federation status + theme + language toggles */}
-      <div className="relative flex items-center gap-1 flex-shrink-0" data-tour="tray">
+      <div className="relative flex items-center gap-1 flex-shrink-0" data-testid="system-tray">
         {/* Module Federation status strip — click to open the Inspector */}
         <Tooltip label={t('taskbar.openInspector')}>
           <button

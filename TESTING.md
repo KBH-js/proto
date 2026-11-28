@@ -29,20 +29,18 @@ pnpm test:watch  # watch mode
 |-------|------|--------------------|
 | `src/utils/windowGeometry.test.ts` | unit | Aero-snap rects, edge/corner detection, size + titlebar-above-taskbar clamping |
 | `src/store/windowStore.test.ts` | unit | single-instance launch, cascade + zIndex compaction, focus/close/minimize/restore promotion, snap vs maximize |
-| `src/store/tourStore.test.ts` | unit | first-run tour lifecycle: start/advance/back clamping, finish marks seen, reset allows replay |
 | `src/store/prefsStore.test.ts` | unit | browser-language locale detection (`detectLocale`) |
 | `src/registry/appRegistry.test.ts` | unit (mocked catalog) | remote-catalog merge into seeded locals, StrictMode in-flight join, dev-HMR re-init after store reset, degrade-on-failure without retry |
 | `src/i18n/josa.test.ts` | unit | Korean particle resolution (을/를·이/가) by final consonant (`resolveJosa`) |
-| `src/apps/designTokens.test.ts` | unit | 3-layer token gallery derives from `@proto/shared/theme` without drift; semantic→primitive resolution |
 | `src/federation/catalog.test.ts` | integration (MSW) | manifest happy path + every validation/error branch, dev vs prod entry resolution |
 | `src/federation/manifestFile.test.ts` | integration (MSW) | the real shipped `public/remotes.manifest.json` passes the production validator — no schema drift |
 | `src/components/molecules/DesktopIcon.test.tsx` | component | single-click launch; keyboard activation via native button semantics |
 | `src/components/organisms/StartMenu.test.tsx` | component | ARIA menu role + initial focus, ArrowDown focus movement, Escape close with focus return |
 | `src/components/organisms/WindowFrame.test.tsx` | component | persisted remote window rehydrates once the catalog resolves after boot (MF runtime + react-rnd mocked) |
-| `packages/remote-network/src/data/db.test.ts` | unit | Neutron seed selectors: networks + subnets, ports, summary/health derivation, armed-outage 503 |
-| `packages/remote-network/src/data/networkApi.test.ts` | integration (MSW) | REST contract for `/api/*` + transport facade: fetch/MSW when armed, in-memory fallback otherwise |
-| `packages/remote-compute/src/data/db.test.ts` | unit | Nova seed selectors: servers + addresses, flavor/hypervisor referential integrity, volumes, summary/health, armed-outage 503 |
-| `packages/remote-compute/src/data/computeApi.test.ts` | integration (MSW) | same REST/facade contract as remote-network, against `/api/nova/*` |
+| `packages/remote-network/src/data/db.test.ts` | unit | cloud network seed selectors: networks + subnets, ports, summary/health derivation, armed-outage 503 |
+| `packages/remote-network/src/data/networkApi.test.ts` | integration (MSW) | REST contract for `/api/network/*` + transport facade: fetch/MSW when armed, in-memory fallback otherwise |
+| `packages/remote-compute/src/data/db.test.ts` | unit | cloud compute seed selectors: servers + addresses, flavor/hypervisor referential integrity, volumes, summary/health, armed-outage 503 |
+| `packages/remote-compute/src/data/computeApi.test.ts` | integration (MSW) | same REST/facade contract as remote-network, against `/api/compute/*` |
 | `eslint-rules/no-raw-colors.test.js` | RuleTester | raw hex/`rgb()`/`hsl()` literals error; token sources stay clean |
 | `eslint-rules/no-raw-px.test.js` | RuleTester | Tailwind arbitrary px errors; rem values and scale tokens pass |
 
@@ -67,7 +65,7 @@ path with no manifest swapping. Locally, already-running dev servers are
 reused.
 
 Specs (`e2e/*.spec.ts`):
-- `boot` — first-run tour, 6 desktop icons, federation tray strip, zero console errors
+- `boot` — first-run opens About by default, 5 desktop icons, federation tray strip, zero console errors
 - `local-window` — open/close a local app window + taskbar item lifecycle
 - `remote-load` — Network loads through the MF runtime (MFE:DEV badge, load toast)
 - `window-ops` — maximize / minimize (genie) / restore from taskbar
@@ -75,8 +73,8 @@ Specs (`e2e/*.spec.ts`):
 - `prefs` — theme class toggle on the shell root, ko/en locale switch
 
 `e2e/fixtures.ts` seeds localStorage (`proto-desktop:prefs` → en/dark,
-`proto-desktop:tour` → seen) so specs assert English strings without the tour
-overlay; the first-run spec deliberately skips the tour seed.
+`proto-desktop:windows` → empty) so specs assert English strings on a clean
+desktop; the first-run spec deliberately skips the windows seed.
 
 ## Deploy smoke (post-deploy gate)
 

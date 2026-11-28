@@ -105,7 +105,7 @@ export const federationLogger = {
     console.log(
       `%c
 ╔${'═'.repeat(WIDTH)}╗
-${line('           🚀 Proto OS - Micro-Frontend Architecture')}
+${line('           KBH-Desktop - Module Federation Runtime')}
 ╠${'═'.repeat(WIDTH)}╣
 ${line(`  Host: ${window.location.origin}`)}
 ${line('  Remotes (registered at runtime):')}

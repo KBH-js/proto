@@ -3,23 +3,22 @@ import { test as base, expect, type Page, type Locator } from '@playwright/test'
 /**
  * Shared E2E fixture.
  *
- * The shell persists prefs (zustand `persist`, shape `{state, version}`), so a
- * clean profile boots in Korean with the first-run tour armed. Specs assert on
- * English strings and don't want the tour overlay, so the default fixture
- * seeds both keys before any document loads.
+ * A clean profile boots with the browser locale and opens About automatically.
+ * Specs assert on English strings on a clean desktop, so the default fixture
+ * seeds both prefs and an empty persisted window list before any document loads.
  */
 
 export const PREFS_SEED = JSON.stringify({ state: { locale: 'en', theme: 'dark' }, version: 1 });
-export const TOUR_SEED = JSON.stringify({ state: { seen: true }, version: 1 });
+export const EMPTY_WINDOWS_SEED = JSON.stringify({ state: { windows: [] }, version: 1 });
 
 export const test = base.extend({
   context: async ({ context }, use) => {
     await context.addInitScript(
-      ({ prefs, tour }) => {
+      ({ prefs, windows }) => {
         localStorage.setItem('proto-desktop:prefs', prefs);
-        localStorage.setItem('proto-desktop:tour', tour);
+        localStorage.setItem('proto-desktop:windows', windows);
       },
-      { prefs: PREFS_SEED, tour: TOUR_SEED },
+      { prefs: PREFS_SEED, windows: EMPTY_WINDOWS_SEED },
     );
     await use(context);
   },

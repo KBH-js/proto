@@ -15,7 +15,7 @@ export type Locale = 'ko' | 'en';
 
 const ko = {
   title: '컴퓨트 대시보드',
-  subtitle: 'OpenStack Nova · 가상 머신 컨트롤 플레인',
+  subtitle: '클라우드 가상 머신 리소스 대시보드',
   refresh: '새로고침',
   simulateOutage: '장애 주입',
   outageArmed: '장애 주입됨',
@@ -70,7 +70,7 @@ const ko = {
   tenant: '테넌트',
   // states
   errorTitle: '데이터를 불러오지 못했습니다',
-  errorBody: 'Nova 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
+  errorBody: '컴퓨트 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
   retry: '다시 시도',
   empty: '항목 없음',
 };
@@ -81,7 +81,7 @@ type Dict = typeof ko;
 
 const en: Dict = {
   title: 'Compute Dashboard',
-  subtitle: 'OpenStack Nova · virtual machine control plane',
+  subtitle: 'Cloud virtual machine resource dashboard',
   refresh: 'Refresh',
   simulateOutage: 'Simulate outage',
   outageArmed: 'Outage armed',
@@ -131,7 +131,7 @@ const en: Dict = {
   colPublic: 'Public',
   tenant: 'Tenant',
   errorTitle: 'Failed to load data',
-  errorBody: 'Cannot reach the Nova control plane. Disable the simulated outage and try again.',
+  errorBody: 'Cannot reach the compute control plane. Disable the simulated outage and try again.',
   retry: 'Retry',
   empty: 'No items',
 };

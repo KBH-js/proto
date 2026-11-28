@@ -3,11 +3,11 @@ import { LiquidGlassFilters } from '@proto/shared/glass';
 import { WindowManagerLayout } from './components/templates/WindowManagerLayout';
 import { ToastContainer } from './components/shared/ToastContainer';
 import { BootScreen } from './components/shared/BootScreen';
-import { FirstRunTour } from './components/shared/FirstRunTour';
 import { initializeAppRegistry } from './registry/appRegistry';
 import { useWindowStore } from './store/windowStore';
 
 const RESIZE_DEBOUNCE_MS = 150;
+const WINDOWS_STORAGE_KEY = 'proto-desktop:windows';
 
 function App() {
   // BootScreen owns the gate: it holds until the app catalog resolves (it reads
@@ -19,6 +19,21 @@ function App() {
   // in-flight fetch, and a dev-HMR store reset re-runs the merge.
   useEffect(() => {
     initializeAppRegistry();
+  }, []);
+
+  // Open About automatically for first-time visitors (no persisted window state).
+  // Returning visitors who closed every window keep an explicit empty list in storage.
+  useEffect(() => {
+    try {
+      if (
+        localStorage.getItem(WINDOWS_STORAGE_KEY) === null &&
+        useWindowStore.getState().windows.length === 0
+      ) {
+        useWindowStore.getState().openWindow('about', 'About');
+      }
+    } catch {
+      // Ignore storage access failures (e.g. private mode restrictions)
+    }
   }, []);
 
   // Refit windows (maximized/snapped/floating) when the viewport changes
@@ -48,7 +63,6 @@ function App() {
 
       <WindowManagerLayout />
       <ToastContainer />
-      {!booting && <FirstRunTour />}
     </>
   );
 }

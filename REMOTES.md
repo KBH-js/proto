@@ -2,7 +2,7 @@
 
 This document describes the **Module Federation 2.x runtime architecture** used to integrate remote micro-frontend applications into the KBH-Desktop host.
 
-The two remotes (Network :5003, Compute :5004) are OpenStack-style dashboards (TanStack Query + mocked REST) built on the same minimal MF contract, and double as the lab for the failure-isolation demo.
+The two remotes (Network :5003, Compute :5004) are cloud resource dashboards (TanStack Query + mocked REST) built on the same minimal MF contract, and double as the lab for the failure-isolation demo.
 
 ## Overview
 

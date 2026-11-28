@@ -3,7 +3,7 @@
  *
  * Isomorphic transport: when the standalone MSW worker is running
  * (`window.__PROTO_COMPUTE_MSW__`), it issues real `fetch` against
- * `/api/nova/*` (intercepted by MSW). Otherwise — inside the host, where a
+ * `/api/compute/*` (intercepted by MSW). Otherwise — inside the host, where a
  * cross-origin service worker is impossible — it reads the same in-memory db
  * directly. Both paths share one dataset, so behavior is identical.
  *
@@ -13,7 +13,7 @@
 import * as db from './db';
 import type { Server, Flavor, Hypervisor, VolumeAttachment, ComputeSummary } from './types';
 
-const BASE = '/api/nova';
+const BASE = '/api/compute';
 
 function mswActive(): boolean {
   return typeof window !== 'undefined' && window.__PROTO_COMPUTE_MSW__ === true;

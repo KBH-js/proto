@@ -14,7 +14,7 @@
  * .tsx product code stays token-only and passes the no-raw-colors lint rule.
  *
  * Same palette as remote-network except the accent: violet (vs indigo) gives
- * each OpenStack dashboard its own identity while staying in one family.
+ * each cloud dashboard its own identity while staying in one family.
  */
 .remote-compute {
   --cmp-surface: 255 255 255;

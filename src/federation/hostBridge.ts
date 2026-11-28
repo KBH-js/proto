@@ -16,6 +16,7 @@ import { usePrefsStore, type Locale, type Theme } from '../store/prefsStore';
 let started = false;
 
 function emitLocale(locale: Locale): void {
+  document.documentElement.lang = locale;
   window.__PROTO_LOCALE__ = locale;
   window.dispatchEvent(new CustomEvent('host:locale-changed', { detail: { locale } }));
 }
@@ -30,8 +31,9 @@ export function initHostBridge(): void {
   if (started) return;
   started = true;
 
-  // Seed globals so a remote mounting before the first toggle reads the truth.
+  // Seed globals and document lang so remotes and browser UI stay in sync.
   const { locale, theme } = usePrefsStore.getState();
+  document.documentElement.lang = locale;
   window.__PROTO_LOCALE__ = locale;
   window.__PROTO_THEME__ = theme;
 

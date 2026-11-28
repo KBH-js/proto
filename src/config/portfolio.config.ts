@@ -10,7 +10,7 @@ export const portfolioConfig = {
     linkedin: 'https://www.linkedin.com/in/byunghoon-kang-293369302/',
   },
 
-  /** Source repo for this portfolio — deep-linked from the About "evidence" table */
+  /** Source repo for this portfolio, linked from About */
   repo: 'https://github.com/KBH-js/proto',
 
   /**

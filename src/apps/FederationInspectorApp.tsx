@@ -93,14 +93,14 @@ export function FederationInspectorApp() {
   return (
     <div className="flex flex-col h-full bg-white dark:bg-neutral-900 overflow-auto text-gray-800 dark:text-neutral-100">
       {/* Header */}
-      <div className="p-5 bg-gradient-to-r from-indigo-600 to-violet-700 text-white">
+      <div className="px-5 py-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/80 dark:bg-neutral-900">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-            <Activity className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-xl bg-gray-200/70 dark:bg-white/10 flex items-center justify-center text-gray-700 dark:text-gray-200">
+            <Activity className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold">{t('inspector.title')}</h1>
-            <p className="text-xs text-white/80">{t('inspector.subtitle')}</p>
+            <h1 className="text-base font-bold text-gray-900 dark:text-white">{t('inspector.title')}</h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{t('inspector.subtitle')}</p>
           </div>
         </div>
       </div>
@@ -108,24 +108,24 @@ export function FederationInspectorApp() {
       <div className="flex-1 p-5 space-y-5">
         {/* Top summary — React singleton + registry status */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-3 rounded-xl border border-violet-100 bg-violet-50 dark:border-violet-500/20 dark:bg-violet-500/10">
-            <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300">
-              <Zap className="w-4 h-4" />
+          <div className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+              <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <span className="text-xs font-semibold uppercase tracking-wider">
                 {t('inspector.reactSingleton')}
               </span>
             </div>
-            <p className="mt-1 text-lg font-bold text-gray-800 dark:text-gray-100">React {reactVersion}</p>
-            <p className="text-2xs text-gray-500 dark:text-gray-400">{t('inspector.singletonCaption')}</p>
+            <p className="mt-1.5 text-lg font-bold text-gray-900 dark:text-gray-100">React {reactVersion}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('inspector.singletonCaption')}</p>
           </div>
-          <div className="p-3 rounded-xl border border-gray-100 bg-gray-50 dark:border-white/10 dark:bg-white/5">
+          <div className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
               <Server className="w-4 h-4" />
               <span className="text-xs font-semibold uppercase tracking-wider">
                 {t('inspector.registryStatus')}
               </span>
             </div>
-            <span className={`mt-2 inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${registryTone}`}>
+            <span className={`mt-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${registryTone}`}>
               {registryLabel}
             </span>
           </div>
@@ -234,9 +234,9 @@ export function FederationInspectorApp() {
         </div>
 
         {/* Explainer */}
-        <div className="flex gap-2 p-3 rounded-xl bg-amber-50 border border-amber-100 dark:bg-amber-500/10 dark:border-amber-500/20">
-          <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-          <p className="text-2xs text-amber-800 dark:text-amber-200 leading-relaxed">{t('inspector.explainer')}</p>
+        <div className="flex gap-2.5 p-3.5 rounded-xl bg-gray-50 border border-gray-200 dark:bg-white/5 dark:border-white/10">
+          <AlertTriangle className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{t('inspector.explainer')}</p>
         </div>
       </div>
     </div>

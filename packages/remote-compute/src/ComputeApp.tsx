@@ -29,11 +29,11 @@ const queryClient = new QueryClient({
 });
 
 /**
- * Compute dashboard remote (OpenStack Nova narrative).
+ * Cloud compute dashboard remote.
  *
- * Demonstrates a realistic REST UI over TanStack Query: per-resource queries
- * with independent loading/error states, cross-view caching, and a
- * "Simulate outage" toggle that arms failures to show error → retry → recovery.
+ * Uses per-resource TanStack Query queries with independent loading/error
+ * states, cross-view caching, and a "Simulate outage" toggle to exercise
+ * error, retry, and recovery flows.
  */
 export default function ComputeApp() {
   return (

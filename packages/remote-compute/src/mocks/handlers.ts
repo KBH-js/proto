@@ -6,7 +6,7 @@ import * as db from '../data/db';
  * browser worker (src/mocks/browser.ts) and by Vitest (node) contract tests.
  *
  * Patterns are host-agnostic (leading wildcard) so they match regardless of
- * origin — the app fetches root-relative "/api/nova/...". db selectors carry
+ * origin — the app fetches root-relative "/api/compute/...". db selectors carry
  * the latency and outage behavior; an armed outage surfaces here as a 503.
  */
 
@@ -23,11 +23,11 @@ async function ok<T>(fn: () => Promise<T>): Promise<Response> {
 }
 
 export const handlers = [
-  http.get('*/api/nova/servers', () => ok(() => db.listServers())),
-  http.get('*/api/nova/flavors', () => ok(() => db.listFlavors())),
-  http.get('*/api/nova/hypervisors', () => ok(() => db.listHypervisors())),
-  http.get('*/api/nova/servers/:id/volumes', ({ params }) =>
+  http.get('*/api/compute/servers', () => ok(() => db.listServers())),
+  http.get('*/api/compute/flavors', () => ok(() => db.listFlavors())),
+  http.get('*/api/compute/hypervisors', () => ok(() => db.listHypervisors())),
+  http.get('*/api/compute/servers/:id/volumes', ({ params }) =>
     ok(() => db.listVolumes(String(params.id))),
   ),
-  http.get('*/api/nova/summary', () => ok(() => db.getSummary())),
+  http.get('*/api/compute/summary', () => ok(() => db.getSummary())),
 ];

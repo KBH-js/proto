@@ -1,11 +1,10 @@
 /**
- * OpenStack Nova-flavored resource types for the Compute dashboard.
- * A clean-room, dependency-free domain model shaped after the Compute API
- * v2.1 (servers, flavors, os-hypervisors, os-volume_attachments) — enough
- * surface to exercise a realistic REST UI with TanStack Query.
+ * Cloud compute resource types for the Compute dashboard.
+ * Dependency-free domain model covering servers, flavors, hypervisors, and
+ * volume attachments for TanStack Query REST flows.
  */
 
-/** Subset of the Nova server status vocabulary the dataset exercises. */
+/** Server lifecycle statuses exercised by the dataset. */
 export type ServerStatus =
   | 'ACTIVE'
   | 'BUILD'
@@ -14,14 +13,14 @@ export type ServerStatus =
   | 'PAUSED'
   | 'RESIZE'
   | 'SHELVED';
-/** Human-readable power state (Nova reports these as numeric OS-EXT-STS codes). */
+/** Human-readable instance power state. */
 export type PowerState = 'RUNNING' | 'SHUTDOWN' | 'PAUSED' | 'NOSTATE' | 'CRASHED';
 export type HypervisorState = 'up' | 'down';
 export type HypervisorStatus = 'enabled' | 'disabled';
 export type VolumeStatus = 'in-use' | 'available' | 'error';
 
 export interface ServerAddress {
-  /** Neutron network name the address lives on */
+  /** Virtual network name the address belongs to */
   network: string;
   ip: string;
   type: 'fixed' | 'floating';

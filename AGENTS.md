@@ -33,3 +33,4 @@ pnpm test:e2e                          # Playwright E2E (dev 서버 3개 자동 
 - **새 remote 앱은 반드시 `add-remote-app` skill**(`.claude/skills/add-remote-app/SKILL.md`)로 스캐폴딩 — 수동 미러링 금지.
 - 커밋은 conventional commits(`feat(scope):`, `fix(scope):` …), 본문은 한국어 허용.
 - 문서(CLAUDE.md/REMOTES.md/TESTING.md)가 실제 코드와 어긋나는 변경을 했다면 같은 PR에서 문서도 갱신한다.
+- **PR 생성 후 autofix · automerge**: PR을 올리면 CI 체크(`verify`, `e2e` 및 배포 스모크)를 끝까지 감시하고, 실패가 발생하면 원인을 수정해 재푸시(autofix)한다. 모든 필수 체크가 통과하면 머지하고 브랜치를 정리(automerge)한다.

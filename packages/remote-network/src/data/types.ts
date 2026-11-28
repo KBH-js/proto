@@ -1,7 +1,7 @@
 /**
- * OpenStack Neutron-flavored resource types for the Network dashboard.
- * A clean-room, dependency-free domain model — enough surface to exercise a
- * realistic REST UI (nested resources, statuses, relations) with TanStack Query.
+ * Cloud network resource types for the Network dashboard.
+ * Dependency-free domain model covering nested resources, statuses, and
+ * relations for TanStack Query REST flows.
  */
 
 export type NetworkStatus = 'ACTIVE' | 'DOWN' | 'BUILD' | 'ERROR';
@@ -18,7 +18,7 @@ export interface Subnet {
   enableDhcp: boolean;
 }
 
-export interface NeutronNetwork {
+export interface CloudNetwork {
   id: string;
   name: string;
   status: NetworkStatus;
@@ -54,7 +54,7 @@ export interface Port {
   id: string;
   name: string;
   networkId: string;
-  /** e.g. compute:nova, network:router_interface, network:dhcp */
+  /** e.g. compute:instance, network:router_interface, network:dhcp */
   deviceOwner: string;
   macAddress: string;
   status: PortStatus;

@@ -1,14 +1,14 @@
 import { test, expect, bootDesktop } from './fixtures';
 
 /**
- * The résumé claim this proves: a stale/redeployed chunk breaks ONE window,
- * the failure is isolated to that frame's ErrorBoundary, and Try Again
- * recovers just that frame (force re-registration + fresh lazy wrapper).
+ * Verifies per-window fault isolation and recovery: a broken remote fails into
+ * its own frame's ErrorBoundary while the rest of the shell stays live, and
+ * Try Again force-re-registers the remote with a fresh lazy wrapper.
  *
  * This spec intentionally produces console errors (chaos.invalid network
  * failure + React boundary logging) — do not assert on console cleanliness.
  */
-test('a poisoned remote fails into its own frame and Try Again recovers it', async ({ page }) => {
+test('a broken remote fails into its own frame and Try Again recovers it', async ({ page }) => {
   await bootDesktop(page);
 
   // Break the Network container via the Inspector's chaos demo

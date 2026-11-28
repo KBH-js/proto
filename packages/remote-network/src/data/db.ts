@@ -1,5 +1,5 @@
 /**
- * In-memory Neutron dataset + async selectors.
+ * In-memory cloud network dataset + async selectors.
  *
  * The single source of truth behind BOTH transports (MSW handlers and the
  * embedded facade), so the data is identical whether the app runs standalone
@@ -10,7 +10,7 @@
  * drives the TanStack Query loading → error → retry → recovery demo.
  */
 import type {
-  NeutronNetwork,
+  CloudNetwork,
   Router,
   FloatingIp,
   Port,
@@ -35,10 +35,10 @@ export function setLatency(ms: number): void {
   latencyMs = ms;
 }
 
-class NeutronApiError extends Error {
+class NetworkApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
-    this.name = 'NeutronApiError';
+    this.name = 'NetworkApiError';
   }
 }
 
@@ -47,7 +47,7 @@ function respond<T>(value: T): Promise<T> {
   return new Promise((resolve, reject) => {
     const done = () =>
       outage
-        ? reject(new NeutronApiError(503, 'Neutron control plane unreachable (simulated outage)'))
+        ? reject(new NetworkApiError(503, 'Network control plane unreachable (simulated outage)'))
         : resolve(value);
     if (latencyMs <= 0) done();
     else setTimeout(done, latencyMs);
@@ -56,7 +56,7 @@ function respond<T>(value: T): Promise<T> {
 
 // ---- Seed data --------------------------------------------------------------
 
-const networks: NeutronNetwork[] = [
+const networks: CloudNetwork[] = [
   {
     id: 'net-0001', name: 'public-ext', status: 'ACTIVE', adminStateUp: true,
     shared: true, external: true, mtu: 1500, tenant: 'admin',
@@ -137,7 +137,7 @@ const floatingIps: FloatingIp[] = [
 
 /** Deterministic port set per network (dhcp + router iface + N compute ports). */
 function buildPorts(): Record<string, Port[]> {
-  const owners = ['network:dhcp', 'network:router_interface', 'compute:nova', 'compute:nova'];
+  const owners = ['network:dhcp', 'network:router_interface', 'compute:instance', 'compute:instance'];
   const map: Record<string, Port[]> = {};
   networks.forEach((net, ni) => {
     const count = net.subnets.length === 0 ? 0 : Math.min(2 + net.subnets.length, owners.length);
@@ -164,7 +164,7 @@ const portsByNetwork = buildPorts();
 
 // ---- Selectors (async, latency + outage aware) ------------------------------
 
-export function listNetworks(): Promise<NeutronNetwork[]> {
+export function listNetworks(): Promise<CloudNetwork[]> {
   return respond(networks.map((n) => ({ ...n })));
 }
 

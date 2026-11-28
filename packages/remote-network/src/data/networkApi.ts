@@ -3,7 +3,7 @@
  *
  * Isomorphic transport: when the standalone MSW worker is running
  * (`window.__PROTO_NET_MSW__`), it issues real `fetch` against
- * `/api/neutron/*` (intercepted by MSW). Otherwise — inside the host, where a
+ * `/api/network/*` (intercepted by MSW). Otherwise — inside the host, where a
  * cross-origin service worker is impossible — it reads the same in-memory db
  * directly. Both paths share one dataset, so behavior is identical.
  *
@@ -11,9 +11,9 @@
  * standalone bootstrap sets it after this module has already been imported.
  */
 import * as db from './db';
-import type { NeutronNetwork, Router, FloatingIp, Port, NetworkSummary } from './types';
+import type { CloudNetwork, Router, FloatingIp, Port, NetworkSummary } from './types';
 
-const BASE = '/api/neutron';
+const BASE = '/api/network';
 
 function mswActive(): boolean {
   return typeof window !== 'undefined' && window.__PROTO_NET_MSW__ === true;
@@ -28,7 +28,7 @@ async function fetchJson<T>(path: string): Promise<T> {
 }
 
 export const networkApi = {
-  listNetworks: (): Promise<NeutronNetwork[]> =>
+  listNetworks: (): Promise<CloudNetwork[]> =>
     mswActive() ? fetchJson('/networks') : db.listNetworks(),
   listRouters: (): Promise<Router[]> => (mswActive() ? fetchJson('/routers') : db.listRouters()),
   listFloatingIps: (): Promise<FloatingIp[]> =>
