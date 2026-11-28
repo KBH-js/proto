@@ -1,7 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { test, expect, bootDesktop } from './fixtures';
 
 type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>;
+
+/** Wait for finite CSS transitions (e.g. theme `transition-colors`) before scanning contrast. */
+async function waitForTransitions(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const finite = document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.all(finite.map((a) => a.finished.catch(() => undefined)));
+  });
+}
 
 function expectNoSeriousViolations(results: AxeResults): void {
   const serious = results.violations.filter(
@@ -30,6 +41,7 @@ test('Desktop + About window has no critical/serious WCAG 2.1 AA violations in d
 
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
+  await waitForTransitions(page);
 
   const lightResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expectNoSeriousViolations(lightResults);
@@ -60,6 +72,7 @@ test('Simple web view (/?view=reader) has no critical/serious WCAG 2.1 AA violat
 
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.getByRole('button', { name: 'Switch to dark mode' })).toBeVisible();
+  await waitForTransitions(page);
 
   const lightResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expectNoSeriousViolations(lightResults);

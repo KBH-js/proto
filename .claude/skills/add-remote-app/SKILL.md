@@ -38,8 +38,13 @@ the corresponding file there and mirror it. Deployment details live in
   `src/components/shared/appIcons.ts` for taken names).
 - **Accent**: each remote keeps the same neutral palette but a distinct accent
   (network=indigo, compute=violet) so apps are distinguishable yet consistent.
-- **CSS scope + var prefix + MSW flag**: unique per remote, e.g.
-  `.remote-storage`, `--stg-*`, `window.__PROTO_STORAGE_MSW__`.
+- **CSS scope + MSW flag**: unique root scope and MSW flag per remote, e.g.
+  `.remote-storage`, `window.__PROTO_STORAGE_MSW__`. **Always use the shared
+  `--remote-*` CSS variable names** inside `.remote-<id>` (never per-remote
+  prefixes like `--stg-*`) because every remote injects the same Tailwind
+  utility classes (`.bg-surface`, `.bg-panel`, `.text-body`, `.text-accent`)
+  into the shared host `<head>` — distinct variable names cause later-loaded
+  remotes to overwrite and invalidate earlier remotes' colors.
 
 ## Step 1 — Scaffold `packages/remote-<id>`
 
