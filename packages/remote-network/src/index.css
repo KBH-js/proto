@@ -14,31 +14,31 @@
  * .tsx product code stays token-only and passes the no-raw-colors lint rule.
  */
 .remote-network {
-  --net-surface: 255 255 255;
-  --net-panel: 248 250 252;
-  --net-sunken: 241 245 249;
-  --net-line: 226 232 240;
-  --net-body: 30 41 59;
-  --net-muted: 100 116 139;
-  --net-faint: 148 163 184;
-  --net-accent: 99 102 241;
-  --net-accent-soft: 238 242 255;
-  --net-ok: 22 163 74;
-  --net-warn: 217 119 6;
-  --net-danger: 220 38 38;
+  --remote-surface: 255 255 255;
+  --remote-panel: 248 250 252;
+  --remote-sunken: 241 245 249;
+  --remote-line: 226 232 240;
+  --remote-body: 30 41 59;
+  --remote-muted: 100 116 139;
+  --remote-faint: 148 163 184;
+  --remote-accent: 99 102 241;
+  --remote-accent-soft: 238 242 255;
+  --remote-ok: 22 163 74;
+  --remote-warn: 217 119 6;
+  --remote-danger: 220 38 38;
 }
 
 .dark .remote-network {
-  --net-surface: 15 23 42;
-  --net-panel: 30 41 59;
-  --net-sunken: 23 32 51;
-  --net-line: 51 65 85;
-  --net-body: 226 232 240;
-  --net-muted: 148 163 184;
-  --net-faint: 100 116 139;
-  --net-accent: 129 140 248;
-  --net-accent-soft: 30 27 75;
-  --net-ok: 74 222 128;
-  --net-warn: 251 191 36;
-  --net-danger: 248 113 113;
+  --remote-surface: 15 23 42;
+  --remote-panel: 30 41 59;
+  --remote-sunken: 23 32 51;
+  --remote-line: 51 65 85;
+  --remote-body: 226 232 240;
+  --remote-muted: 148 163 184;
+  --remote-faint: 100 116 139;
+  --remote-accent: 129 140 248;
+  --remote-accent-soft: 30 27 75;
+  --remote-ok: 74 222 128;
+  --remote-warn: 251 191 36;
+  --remote-danger: 248 113 113;
 }

@@ -179,6 +179,7 @@ plus a tint in `getAppIconColor`).
 2. **The exposed module imports its own CSS**: `import './index.css'` must be in the exposed component file, not just the standalone entry — otherwise the app renders unstyled inside the host.
 3. **No global styles in the exposed graph**: `body`/`html` rules live in `standalone.css` (standalone entry only). Anything imported by the exposed module is injected into the **host document** when the remote loads.
 4. **Absolute `dev.assetPrefix`**: without it, the host resolves the remote's chunk URLs against its own origin and dev cross-origin loading breaks.
+5. **Shared semantic CSS variable contract (`--remote-*`)**: all remotes emit the same Tailwind semantic utility classes (`.bg-surface`, `.bg-panel`, `.text-body`, `.text-accent`, …) into the host `<head>`. Each remote scopes its own palette values under `.remote-<id>` / `.dark .remote-<id>` using the **same** `--remote-*` variable names (with a host-blue fallback on `accent`), so loading multiple remotes in any order never overwrites or invalidates another remote's styles.
 
 ## Failure Recovery (per-window retry)
 

@@ -12,20 +12,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Semantic tokens, scoped to `.remote-network` in src/index.css.
-        // `<alpha-value>` lets `/opacity` modifiers (e.g. bg-ok/15) resolve.
-        surface: 'rgb(var(--net-surface) / <alpha-value>)',
-        panel: 'rgb(var(--net-panel) / <alpha-value>)',
-        sunken: 'rgb(var(--net-sunken) / <alpha-value>)',
-        line: 'rgb(var(--net-line) / <alpha-value>)',
-        body: 'rgb(var(--net-body) / <alpha-value>)',
-        muted: 'rgb(var(--net-muted) / <alpha-value>)',
-        faint: 'rgb(var(--net-faint) / <alpha-value>)',
-        accent: 'rgb(var(--net-accent) / <alpha-value>)',
-        'accent-soft': 'rgb(var(--net-accent-soft) / <alpha-value>)',
-        ok: 'rgb(var(--net-ok) / <alpha-value>)',
-        warn: 'rgb(var(--net-warn) / <alpha-value>)',
-        danger: 'rgb(var(--net-danger) / <alpha-value>)',
+        // Shared semantic CSS-variable contract (`--remote-*`), scoped per
+        // remote root (`.remote-network` in src/index.css). Using one common
+        // variable contract across all remotes prevents later-loaded remotes'
+        // Tailwind utilities (`.bg-surface`, `.text-body`, …) from invalidating
+        // earlier-loaded remotes when both stylesheets share the host <head>.
+        // `accent` falls back to the host shell blue (#0A84FF) outside remotes.
+        surface: 'rgb(var(--remote-surface) / <alpha-value>)',
+        panel: 'rgb(var(--remote-panel) / <alpha-value>)',
+        sunken: 'rgb(var(--remote-sunken) / <alpha-value>)',
+        line: 'rgb(var(--remote-line) / <alpha-value>)',
+        body: 'rgb(var(--remote-body) / <alpha-value>)',
+        muted: 'rgb(var(--remote-muted) / <alpha-value>)',
+        faint: 'rgb(var(--remote-faint) / <alpha-value>)',
+        accent: 'rgb(var(--remote-accent, 10 132 255) / <alpha-value>)',
+        'accent-soft': 'rgb(var(--remote-accent-soft) / <alpha-value>)',
+        ok: 'rgb(var(--remote-ok) / <alpha-value>)',
+        warn: 'rgb(var(--remote-warn) / <alpha-value>)',
+        danger: 'rgb(var(--remote-danger) / <alpha-value>)',
       },
       spacing,
       borderRadius,
