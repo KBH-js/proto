@@ -30,6 +30,8 @@ export const ko = {
     toKorean: '한국어로 전환',
     federationStrip: 'Module Federation · remote {{count}}개',
     openInspector: '페더레이션 인스펙터 열기',
+    readerMode: '일반 웹 보기',
+    desktopMode: '데스크톱 보기',
   },
   window: {
     close: '창 닫기',
@@ -63,6 +65,17 @@ export const ko = {
     filename: 'Resume.pdf',
     openNewTab: '새 탭에서 열기',
     download: '다운로드',
+    mobileNotice:
+      '모바일 브라우저에서는 PDF 임베드가 제한될 수 있어 핵심 요약과 직접 열기 버튼을 제공합니다.',
+    summaryHeading: '핵심 경력 요약',
+  },
+  reader: {
+    backToDesktop: '인터랙티브 데스크톱으로 전환',
+    launchRecovery: '장애 격리·복구 데모 실행',
+    launchPolling: '폴링 게이트 데모 실행',
+    bannerNote:
+      '빠른 검토를 위한 단일 페이지 뷰입니다. 언제든 인터랙티브 MFE 데스크톱으로 전환해 라이브 데모를 체험할 수 있습니다.',
+    resumeTitle: '이력서',
   },
   inspector: {
     title: '페더레이션 인스펙터',
@@ -96,6 +109,12 @@ export const ko = {
     chaosToast: "'{{name}}' 원격 앱에 장애를 주입했습니다. 열린 창의 '다시 시도'로 복구하세요.",
     healToast: '모든 원격 앱을 정상 URL로 복원했습니다.',
     notLoaded: '—',
+    savedPolls: '게이트 차단 요청',
+    savedPollsCaption: '가시성 게이트로 절약된 5초 폴링 틱',
+    demoRecovery: '장애 복구 1-Click 시연',
+    demoPolling: '폴링 게이트 1-Click 시연',
+    demoRecoveryToast: '네트워크 장애를 자동 주입했습니다. 우측 창의 다시 시도로 복구해 보세요.',
+    demoPollingToast: 'Compute 위에 Network 창을 겹쳐 배치했습니다. 가시성 폴링 일시정지를 확인하세요.',
     explainer:
       '각 원격 앱은 부팅 시 매니페스트에서 읽어 온 URL로 등록됩니다. 장애 주입은 재배포 직후 구버전 청크가 깨진 상황을 재현하며, 실패한 창만 격리되어 다시 시도로 복구됩니다.',
   },
@@ -163,6 +182,10 @@ export const ko = {
       ci: 'CI 실행 내역',
       theme: '테마 전환',
       locale: '언어 전환',
+      demoRecovery: '1-Click 장애 복구 시연',
+      demoPolling: '1-Click 폴링 게이트 시연',
+      adr: 'ADR 보기',
+      simpleView: '일반 웹 모드',
     },
     decisionsTitle: '주요 아키텍처 결정',
     decision: {

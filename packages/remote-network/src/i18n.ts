@@ -67,6 +67,9 @@ const ko = {
   errorBody: '네트워크 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
   retry: '다시 시도',
   empty: '항목 없음',
+  // cross-mfe deep-link
+  openedFromCompute: 'Compute에서 이동됨: {{query}}',
+  dismissBanner: '닫기',
 };
 
 // ko is the source shape; its value types widen to `string` (no `as const`),
@@ -123,6 +126,8 @@ const en: Dict = {
     'Cannot reach the network control plane. Disable the simulated outage and try again.',
   retry: 'Retry',
   empty: 'No items',
+  openedFromCompute: 'Opened from Compute: {{query}}',
+  dismissBanner: 'Dismiss',
 };
 
 const dictionaries: Record<Locale, Dict> = { ko, en };
@@ -145,11 +150,22 @@ export function useHostLocale(): Locale {
   return useSyncExternalStore(subscribe, getSnapshot, () => 'ko');
 }
 
-export type TFunction = (key: keyof Dict) => string;
+export type TFunction = (key: keyof Dict, vars?: Record<string, string>) => string;
 
 /** Translation hook bound to the host locale. */
 export function useT(): { t: TFunction; locale: Locale } {
   const locale = useHostLocale();
   const dict = dictionaries[locale];
-  return { t: (key) => dict[key], locale };
+  return {
+    t: (key, vars) => {
+      let text = dict[key];
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          text = text.replace(`{{${k}}}`, v);
+        }
+      }
+      return text;
+    },
+    locale,
+  };
 }

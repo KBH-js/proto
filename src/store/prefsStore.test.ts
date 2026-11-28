@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { detectLocale } from './prefsStore';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { detectLocale, usePrefsStore } from './prefsStore';
 
 const withLanguage = (language: string, fn: () => void) => {
   const original = Object.getOwnPropertyDescriptor(Navigator.prototype, 'language');
@@ -21,5 +21,31 @@ describe('detectLocale', () => {
   it('returns en for everything else', () => {
     withLanguage('en-US', () => expect(detectLocale()).toBe('en'));
     withLanguage('ja-JP', () => expect(detectLocale()).toBe('en'));
+  });
+});
+
+describe('viewMode', () => {
+  beforeEach(() => {
+    usePrefsStore.setState({ viewMode: 'desktop' });
+  });
+
+  it('defaults to desktop and updates via setViewMode', () => {
+    expect(usePrefsStore.getState().viewMode).toBe('desktop');
+
+    usePrefsStore.getState().setViewMode('reader');
+    expect(usePrefsStore.getState().viewMode).toBe('reader');
+
+    usePrefsStore.getState().setViewMode('desktop');
+    expect(usePrefsStore.getState().viewMode).toBe('desktop');
+  });
+
+  it('toggles between desktop and reader via toggleViewMode', () => {
+    expect(usePrefsStore.getState().viewMode).toBe('desktop');
+
+    usePrefsStore.getState().toggleViewMode();
+    expect(usePrefsStore.getState().viewMode).toBe('reader');
+
+    usePrefsStore.getState().toggleViewMode();
+    expect(usePrefsStore.getState().viewMode).toBe('desktop');
   });
 });

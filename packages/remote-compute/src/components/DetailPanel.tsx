@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight } from 'lucide-react';
 import { computeApi } from '../data/computeApi';
 import type { Server } from '../data/types';
 import type { TFunction } from '../i18n';
@@ -35,6 +36,22 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
       </div>
     );
   }
+
+  const hasHostBridge = typeof window !== 'undefined' && Boolean(window.__PROTO_HOST_BRIDGE__);
+
+  const navigateToNetwork = (resourceType: 'network' | 'floatingIp', query: string) => {
+    window.dispatchEvent(
+      new CustomEvent('host:request-navigate', {
+        detail: {
+          targetApp: 'network',
+          resourceType,
+          query,
+          sourceApp: 'compute',
+          timestamp: Date.now(),
+        },
+      }),
+    );
+  };
 
   const flavor = flavorsQ.data?.find((f) => f.id === server.flavorId);
   const spec: Array<{ label: string; value: React.ReactNode; mono?: boolean }> = [
@@ -108,8 +125,38 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
                 <tbody className="divide-y divide-line">
                   {server.addresses.map((a) => (
                     <tr key={`${a.network}-${a.ip}`} className="text-body">
-                      <td className="px-2 py-1.5 font-mono">{a.network}</td>
-                      <td className="px-2 py-1.5 font-mono">{a.ip}</td>
+                      <td className="px-2 py-1.5 font-mono">
+                        {hasHostBridge ? (
+                          <button
+                            type="button"
+                            data-testid={`jump-network-${a.network}`}
+                            title={t('openInNetwork')}
+                            onClick={() => navigateToNetwork('network', a.network)}
+                            className="text-accent hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>{a.network}</span>
+                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        ) : (
+                          a.network
+                        )}
+                      </td>
+                      <td className="px-2 py-1.5 font-mono">
+                        {hasHostBridge && a.type === 'floating' ? (
+                          <button
+                            type="button"
+                            data-testid={`jump-fip-${a.ip}`}
+                            title={t('openInNetwork')}
+                            onClick={() => navigateToNetwork('floatingIp', a.ip)}
+                            className="text-accent hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>{a.ip}</span>
+                            <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        ) : (
+                          a.ip
+                        )}
+                      </td>
                       <td className="px-2 py-1.5">
                         {a.type === 'floating' ? t('typeFloating') : t('typeFixed')}
                       </td>

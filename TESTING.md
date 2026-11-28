@@ -33,6 +33,7 @@ pnpm test:watch  # watch mode
 | `src/registry/appRegistry.test.ts` | unit (mocked catalog) | remote-catalog merge into seeded locals, StrictMode in-flight join, dev-HMR re-init after store reset, degrade-on-failure without retry |
 | `src/i18n/josa.test.ts` | unit | Korean particle resolution (을/를·이/가) by final consonant (`resolveJosa`) |
 | `src/federation/catalog.test.ts` | integration (MSW) | manifest happy path + every validation/error branch, dev vs prod entry resolution |
+| `src/federation/demoScenarios.test.ts` | unit | 1-click guided demo scenarios (fault recovery left/right snap + polling gate stacked occlusion) |
 | `src/federation/manifestFile.test.ts` | integration (MSW) | the real shipped `public/remotes.manifest.json` passes the production validator — no schema drift |
 | `src/components/molecules/DesktopIcon.test.tsx` | component | single-click launch; keyboard activation via native button semantics |
 | `src/components/organisms/StartMenu.test.tsx` | component | ARIA menu role + initial focus, ArrowDown focus movement, Escape close with focus return |
@@ -71,6 +72,9 @@ Specs (`e2e/*.spec.ts`):
 - `window-ops` — maximize / minimize (genie) / restore from taskbar
 - `failure-recovery` — Inspector "Break" → per-frame ErrorBoundary → "Try Again" recovers
 - `polling-gate` — 5s polling active when visible, pauses when occluded by another window or minimized, and resumes when uncovered
+- `cross-mfe` — Compute network/floating-IP deep-link opens Network and auto-selects/highlights the target resource
+- `guided-demo` — 1-click fault recovery and polling gate scenarios arrange windows and verify live state
+- `reader-and-deeplink` — `/?view=reader`, `/?app=resume` URL deep-links and Desktop ↔ Simple web view toggle
 - `prefs` — theme class toggle on the shell root, ko/en locale switch
 
 `e2e/fixtures.ts` seeds localStorage (`proto-desktop:prefs` → en/dark,

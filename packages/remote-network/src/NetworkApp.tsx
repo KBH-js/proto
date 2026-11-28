@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   QueryClient,
   QueryClientProvider,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Network as NetworkIcon, RefreshCw, Zap } from 'lucide-react';
+import { Link2, Network as NetworkIcon, RefreshCw, X, Zap } from 'lucide-react';
 // CSS must be imported by the exposed module so its styles (and the scoped
 // design tokens) are injected when the host loads this app via MF.
 import './index.css';
@@ -16,7 +16,7 @@ import { PollingGateContext, useWindowPollingGate } from './polling';
 import { SummaryCards } from './components/SummaryCards';
 import { NetworkTable } from './components/NetworkTable';
 import { DetailPanel } from './components/DetailPanel';
-import { ResourceTabs } from './components/ResourceTabs';
+import { ResourceTabs, type ResourceTab } from './components/ResourceTabs';
 import { LoadingRows, ErrorState } from './components/states';
 
 // Remote-internal QueryClient — NOT shared with the host. Each remote owns its
@@ -66,6 +66,46 @@ function DashboardContent({
   const { t } = useT();
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [resourceTab, setResourceTab] = useState<ResourceTab>('routers');
+  const [linkedContext, setLinkedContext] = useState<{
+    resourceType: 'network' | 'floatingIp';
+    query: string;
+    sourceApp: string;
+    timestamp: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const applyIntent = (intent: NonNullable<Window['__PROTO_PENDING_NAV__']>) => {
+      if (intent.targetApp !== 'network') return;
+      if (intent.resourceType !== 'network' && intent.resourceType !== 'floatingIp') return;
+      setLinkedContext({
+        resourceType: intent.resourceType,
+        query: intent.query,
+        sourceApp: intent.sourceApp,
+        timestamp: intent.timestamp,
+      });
+      if (intent.resourceType === 'floatingIp') {
+        setResourceTab('fips');
+      }
+      if (window.__PROTO_PENDING_NAV__?.timestamp === intent.timestamp) {
+        window.__PROTO_PENDING_NAV__ = null;
+      }
+    };
+
+    if (typeof window === 'undefined') return;
+
+    if (window.__PROTO_PENDING_NAV__?.targetApp === 'network') {
+      applyIntent(window.__PROTO_PENDING_NAV__);
+    }
+
+    const onNavigate = (event: Event) => {
+      const detail = (event as CustomEvent<Window['__PROTO_PENDING_NAV__']>).detail;
+      if (detail) applyIntent(detail);
+    };
+
+    window.addEventListener('host:navigate-app', onNavigate);
+    return () => window.removeEventListener('host:navigate-app', onNavigate);
+  }, []);
 
   const summaryQ = useQuery({
     queryKey: ['summary'],
@@ -98,6 +138,19 @@ function DashboardContent({
   const refresh = () => qc.invalidateQueries();
 
   const networks = networksQ.data ?? [];
+
+  // Auto-select matching network once data loads for a network deep-link intent.
+  const [appliedNavTs, setAppliedNavTs] = useState<number | null>(null);
+  if (
+    linkedContext?.resourceType === 'network' &&
+    appliedNavTs !== linkedContext.timestamp &&
+    networks.length > 0
+  ) {
+    setAppliedNavTs(linkedContext.timestamp);
+    const match = networks.find((n) => n.name === linkedContext.query);
+    if (match) setSelectedId(match.id);
+  }
+
   const selected = networks.find((n) => n.id === selectedId) ?? null;
 
   const pollLabel = gate.active
@@ -184,6 +237,31 @@ function DashboardContent({
         )}
       </div>
 
+      {/* Cross-MFE deep-link context banner */}
+      {linkedContext && (
+        <div className="px-4 pt-2">
+          <div
+            data-testid="cross-mfe-banner"
+            className="flex items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent-soft px-3 py-1.5 text-xs text-accent"
+          >
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Link2 className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              <span className="truncate font-medium">
+                {t('openedFromCompute', { query: linkedContext.query })}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLinkedContext(null)}
+              aria-label={t('dismissBanner')}
+              className="rounded p-0.5 text-accent transition-colors hover:bg-accent/15"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Master–detail: stacks vertically in narrow windows, side-by-side from
           @2xl (672px of app width); each half keeps its own internal scroll. */}
       <div className="grid min-h-0 flex-1 gap-3 p-4 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] @2xl:grid-rows-1 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
@@ -214,7 +292,14 @@ function DashboardContent({
 
       {/* Routers / Floating IPs */}
       <div className="px-4 pb-4">
-        <ResourceTabs t={t} />
+        <ResourceTabs
+          t={t}
+          activeTab={resourceTab}
+          onTabChange={setResourceTab}
+          highlightedFloatingIp={
+            linkedContext?.resourceType === 'floatingIp' ? linkedContext.query : null
+          }
+        />
       </div>
     </div>
   );

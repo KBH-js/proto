@@ -1,18 +1,67 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LiquidGlassFilters } from '@proto/shared/glass';
 import { WindowManagerLayout } from './components/templates/WindowManagerLayout';
+import { ReaderLayout } from './components/templates/ReaderLayout';
 import { ToastContainer } from './components/shared/ToastContainer';
 import { BootScreen } from './components/shared/BootScreen';
-import { initializeAppRegistry } from './registry/appRegistry';
+import { initializeAppRegistry, useAppRegistry } from './registry/appRegistry';
 import { useWindowStore } from './store/windowStore';
+import { usePrefsStore } from './store/prefsStore';
+import { runFaultRecoveryDemo, runPollingGateDemo } from './federation/demoScenarios';
 
 const RESIZE_DEBOUNCE_MS = 150;
 const WINDOWS_STORAGE_KEY = 'proto-desktop:windows';
 
+interface BootQuery {
+  readerView: boolean;
+  requestedApps: string[];
+  demo: 'recovery' | 'polling' | null;
+}
+
+function parseBootQuery(search: string): BootQuery {
+  const params = new URLSearchParams(search);
+  const readerView = params.get('view') === 'reader';
+
+  const rawApps = [
+    ...(params.get('app')?.split(',') ?? []),
+    ...(params.get('open')?.split(',') ?? []),
+  ];
+  const seen = new Set<string>();
+  const requestedApps: string[] = [];
+  for (const raw of rawApps) {
+    const id = raw.trim().toLowerCase();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      requestedApps.push(id);
+    }
+  }
+
+  const demoParam = params.get('demo')?.trim().toLowerCase();
+  const demo =
+    demoParam === 'recovery' || demoParam === 'polling' ? demoParam : null;
+
+  return { readerView, requestedApps, demo };
+}
+
 function App() {
-  // BootScreen owns the gate: it holds until the app catalog resolves (it reads
-  // the registry status itself), then calls back to reveal the desktop.
-  const [booting, setBooting] = useState(true);
+  const [bootQuery] = useState<BootQuery>(() => parseBootQuery(window.location.search));
+  const viewMode = usePrefsStore((state) => state.viewMode);
+  const registryStatus = useAppRegistry((state) => state.status);
+
+  // BootScreen owns the gate on desktop mode: it holds until the app catalog
+  // resolves (it reads the registry status itself), then calls back to reveal
+  // the desktop. Reader mode skips the boot overlay for immediate reading.
+  const [booting, setBooting] = useState(() => !bootQuery.readerView);
+
+  const openedDeepLinkAppsRef = useRef<Set<string>>(new Set());
+  const demoLaunchedRef = useRef(false);
+
+  // Sync `?view=reader` deep link into session viewMode on mount.
+  useEffect(() => {
+    if (bootQuery.readerView) {
+      usePrefsStore.getState().setViewMode('reader');
+    }
+  }, [bootQuery]);
 
   // Fetch the remote app catalog and register remotes with the MF runtime.
   // Idempotent on store state — StrictMode double-invocation joins the
@@ -21,9 +70,12 @@ function App() {
     initializeAppRegistry();
   }, []);
 
-  // Open About automatically for first-time visitors (no persisted window state).
+  // Open About automatically for first-time visitors (no persisted window state),
+  // unless the URL explicitly requested specific apps or a live demo.
   // Returning visitors who closed every window keep an explicit empty list in storage.
   useEffect(() => {
+    if (bootQuery.requestedApps.length > 0 || bootQuery.demo !== null) return;
+
     try {
       if (
         localStorage.getItem(WINDOWS_STORAGE_KEY) === null &&
@@ -34,7 +86,41 @@ function App() {
     } catch {
       // Ignore storage access failures (e.g. private mode restrictions)
     }
-  }, []);
+  }, [bootQuery]);
+
+  // Deep-link app launching (`?app=<id>` or `?open=<id1,id2>`): local apps open
+  // immediately; remote apps open once the catalog resolves.
+  useEffect(() => {
+    if (bootQuery.requestedApps.length === 0) return;
+
+    const entries = useAppRegistry.getState().entries;
+    const { openWindow } = useWindowStore.getState();
+
+    for (const appId of bootQuery.requestedApps) {
+      if (openedDeepLinkAppsRef.current.has(appId)) continue;
+      const entry = entries[appId];
+      if (entry) {
+        openWindow(appId, entry.defaultConfig.title);
+        openedDeepLinkAppsRef.current.add(appId);
+      } else if (registryStatus !== 'loading') {
+        openedDeepLinkAppsRef.current.add(appId);
+      }
+    }
+  }, [bootQuery, registryStatus]);
+
+  // Deep-link live demo launching (`?demo=recovery` or `?demo=polling`) once
+  // all federated remotes are registered.
+  useEffect(() => {
+    if (!bootQuery.demo || demoLaunchedRef.current) return;
+    if (registryStatus !== 'ready') return;
+
+    demoLaunchedRef.current = true;
+    if (bootQuery.demo === 'recovery') {
+      runFaultRecoveryDemo();
+    } else {
+      runPollingGateDemo();
+    }
+  }, [bootQuery, registryStatus]);
 
   // Refit windows (maximized/snapped/floating) when the viewport changes
   useEffect(() => {
@@ -59,9 +145,14 @@ function App() {
           whole federation (host + any remote consuming the singleton). */}
       <LiquidGlassFilters />
 
-      {booting && <BootScreen onBootComplete={() => setBooting(false)} />}
-
-      <WindowManagerLayout />
+      {viewMode === 'reader' ? (
+        <ReaderLayout />
+      ) : (
+        <>
+          {booting && <BootScreen onBootComplete={() => setBooting(false)} />}
+          <WindowManagerLayout />
+        </>
+      )}
       <ToastContainer />
     </>
   );
