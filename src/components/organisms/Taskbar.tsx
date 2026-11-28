@@ -8,7 +8,7 @@ import { TASKBAR_HEIGHT, TASKBAR_Z_INDEX } from '../../types/window.types';
 import { TaskbarItem } from '../molecules/TaskbarItem';
 import { StartMenu } from './StartMenu';
 import { Tooltip } from '../atoms/Tooltip';
-import { Terminal, Sun, Moon, Languages, Zap } from 'lucide-react';
+import { Terminal, Sun, Moon, Languages, Zap, BookOpen } from 'lucide-react';
 
 export function Taskbar() {
   const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
@@ -26,6 +26,7 @@ export function Taskbar() {
   const locale = usePrefsStore((state) => state.locale);
   const toggleTheme = usePrefsStore((state) => state.toggleTheme);
   const toggleLocale = usePrefsStore((state) => state.toggleLocale);
+  const setViewMode = usePrefsStore((state) => state.setViewMode);
 
   const entries = useAppRegistry((state) => state.entries);
   const remoteCount = useMemo(
@@ -119,6 +120,15 @@ export function Taskbar() {
           </button>
         </Tooltip>
         <div className="hidden md:block w-px h-6 bg-black/10 dark:bg-white/10 mx-0.5" />
+        <Tooltip label={t('taskbar.readerMode')}>
+          <button
+            onClick={() => setViewMode('reader')}
+            aria-label={t('taskbar.readerMode')}
+            className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          >
+            <BookOpen className="w-4 h-4" />
+          </button>
+        </Tooltip>
         <Tooltip label={locale === 'ko' ? t('taskbar.toEnglish') : t('taskbar.toKorean')}>
           <button
             onClick={toggleLocale}

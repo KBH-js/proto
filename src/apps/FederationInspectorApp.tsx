@@ -1,10 +1,25 @@
-import { version as reactVersion } from 'react';
-import { Activity, Zap, Server, AlertTriangle, Play, ShieldAlert, HeartPulse } from 'lucide-react';
+import { version as reactVersion, useEffect, useState } from 'react';
+import {
+  Activity,
+  Zap,
+  Server,
+  AlertTriangle,
+  Play,
+  ShieldAlert,
+  HeartPulse,
+  PauseCircle,
+  Layers,
+} from 'lucide-react';
 import { useAppRegistry } from '../registry/appRegistry';
 import { useFederationStore, type RemoteStatus } from '../store/federationStore';
 import { useWindowStore } from '../store/windowStore';
 import { useToastStore } from '../store/toastStore';
 import { forceRefreshRemote } from '../federation/runtime';
+import {
+  CHAOS_MANIFEST_URL,
+  runFaultRecoveryDemo,
+  runPollingGateDemo,
+} from '../federation/demoScenarios';
 import { computeWindowVisibility } from '../utils/windowGeometry';
 import { useTranslation, translateAppTitle } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
@@ -21,8 +36,8 @@ import { Tooltip } from '../components/atoms/Tooltip';
  * remote catalog is degraded.
  */
 
-/** RFC 2606 reserved TLD — resolves nowhere, so the load fails fast + cleanly. */
-const CHAOS_URL = 'https://chaos.invalid/mf-manifest.json';
+/** Interval matching remote dashboard 5-second visibility-gated polling. */
+const POLL_INTERVAL_MS = 5000;
 
 const STATUS_STYLE: Record<RemoteStatus, string> = {
   registered: 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300',
@@ -53,6 +68,32 @@ export function FederationInspectorApp() {
 
   const remoteApps = Object.values(entries).filter((e) => e.isRemote && e.remote);
   const visibilityMap = computeWindowVisibility(windows);
+  const pausedRemoteCount = remoteApps.filter((e) => {
+    const vis = visibilityMap[e.defaultConfig.componentType];
+    return vis !== undefined && !vis.visible;
+  }).length;
+
+  const [suppressedPolls, setSuppressedPolls] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const currentEntries = Object.values(useAppRegistry.getState().entries).filter(
+        (e) => e.isRemote && e.remote,
+      );
+      const currentVisibility = computeWindowVisibility(
+        useWindowStore.getState().windows,
+        document.hidden,
+      );
+      const paused = currentEntries.filter((e) => {
+        const vis = currentVisibility[e.defaultConfig.componentType];
+        return vis !== undefined && !vis.visible;
+      }).length;
+      if (paused > 0) {
+        setSuppressedPolls((prev) => prev + paused);
+      }
+    }, POLL_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleOpen = (componentType: string, title: string) => {
     openWindow(componentType, title);
@@ -60,7 +101,7 @@ export function FederationInspectorApp() {
 
   const handleBreak = (componentType: string, title: string, name: string) => {
     // Poison the container with a dead URL (simulates a stale/redeployed chunk)…
-    forceRefreshRemote({ name, entry: CHAOS_URL });
+    forceRefreshRemote({ name, entry: CHAOS_MANIFEST_URL });
     markChaos(name);
     // …then reopen a fresh window so the failed load hits the ErrorBoundary.
     const open = useWindowStore.getState().windows.find((w) => w.componentType === componentType);
@@ -109,8 +150,8 @@ export function FederationInspectorApp() {
       </div>
 
       <div className="flex-1 p-5 space-y-5">
-        {/* Top summary — React singleton + registry status */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Top summary — React singleton + registry status + polls suppressed */}
+        <div className="grid grid-cols-1 @md:grid-cols-3 gap-3">
           <div className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
             <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
               <Zap className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -132,6 +173,48 @@ export function FederationInspectorApp() {
               {registryLabel}
             </span>
           </div>
+          <div className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
+            <div className="flex items-center gap-2 text-gray-600 dark:text-gray-300">
+              <PauseCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span className="text-xs font-semibold uppercase tracking-wider">
+                {t('inspector.savedPolls')}
+              </span>
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <p
+                data-testid="inspector-saved-polls"
+                className="text-lg font-bold text-gray-900 dark:text-gray-100 tabular-nums"
+              >
+                {suppressedPolls}
+              </p>
+              {pausedRemoteCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full text-3xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 tabular-nums">
+                  +{pausedRemoteCount}/5s
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{t('inspector.savedPollsCaption')}</p>
+          </div>
+        </div>
+
+        {/* 1-Click Guided Demo Scenarios */}
+        <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-indigo-200/70 bg-indigo-50/50 dark:border-indigo-500/20 dark:bg-indigo-500/10">
+          <button
+            type="button"
+            onClick={runFaultRecoveryDemo}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-white border border-red-200 hover:bg-red-50 dark:text-red-300 dark:bg-neutral-900/80 dark:border-red-500/30 dark:hover:bg-red-500/15 transition-colors"
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            {t('inspector.demoRecovery')}
+          </button>
+          <button
+            type="button"
+            onClick={runPollingGateDemo}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 dark:text-indigo-300 dark:bg-neutral-900/80 dark:border-indigo-500/30 dark:hover:bg-indigo-500/15 transition-colors"
+          >
+            <Layers className="w-3.5 h-3.5" />
+            {t('inspector.demoPolling')}
+          </button>
         </div>
 
         {/* Remotes table */}

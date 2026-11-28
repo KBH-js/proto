@@ -15,11 +15,14 @@ import {
   FlaskConical,
   FileText,
   Play,
+  BookOpen,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { LiquidGlass } from '@proto/shared/glass';
 import { useWindowStore } from '../store/windowStore';
 import { usePrefsStore } from '../store/prefsStore';
+import { runFaultRecoveryDemo, runPollingGateDemo } from '../federation/demoScenarios';
 import { useCopyEmail } from '../hooks/useCopyEmail';
 import { useTranslation, type TFunction } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
@@ -29,6 +32,7 @@ type DemoAction =
   | { kind: 'inspector' }
   | { kind: 'theme' }
   | { kind: 'locale' }
+  | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: string }
   | { kind: 'open'; app: string; title: string; labelKey: string }
   | { kind: 'link'; href: string; labelKey: string };
 
@@ -56,7 +60,10 @@ const DEMOS: DemoItem[] = [
   {
     key: 'recovery',
     icon: ShieldCheck,
-    actions: [{ kind: 'inspector' }],
+    actions: [
+      { kind: 'demo', scenario: 'recovery', labelKey: 'about.act.demoRecovery' },
+      { kind: 'inspector' },
+    ],
   },
   {
     key: 'windowing',
@@ -73,8 +80,14 @@ const DEMOS: DemoItem[] = [
     key: 'dashboards',
     icon: Cloud,
     actions: [
+      { kind: 'demo', scenario: 'polling', labelKey: 'about.act.demoPolling' },
       { kind: 'open', app: 'network', title: 'Network', labelKey: 'about.act.network' },
       { kind: 'open', app: 'compute', title: 'Compute', labelKey: 'about.act.compute' },
+      {
+        kind: 'link',
+        href: `${portfolioConfig.repo}/blob/main/docs/adr/003-visibility-gated-polling.md`,
+        labelKey: 'about.act.adr',
+      },
     ],
   },
   {
@@ -93,7 +106,11 @@ const DEMOS: DemoItem[] = [
   },
 ];
 
-const DECISIONS = ['boundary', 'compiler', 'harness'] as const;
+const DECISIONS = [
+  { key: 'boundary', adrPath: 'docs/adr/001-runtime-manifest-federation.md' },
+  { key: 'compiler', adrPath: 'docs/adr/002-react-compiler-retry-wrapper.md' },
+  { key: 'harness', adrPath: 'docs/adr/004-remote-isolation-vs-shared-boundary.md' },
+] as const;
 
 const STACK_GROUPS: {
   key: 'core' | 'libraries' | 'architecture' | 'testing' | 'ai';
@@ -152,6 +169,20 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
           {t('about.act.locale')}
         </LiquidGlass>
       );
+    case 'demo':
+      return (
+        <LiquidGlass
+          variant="button"
+          as="button"
+          onClick={() =>
+            action.scenario === 'recovery' ? runFaultRecoveryDemo() : runPollingGateDemo()
+          }
+          className={`${base} text-amber-700 dark:text-amber-300`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          {t(action.labelKey)}
+        </LiquidGlass>
+      );
     case 'open':
       return (
         <LiquidGlass
@@ -192,6 +223,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export function AboutApp() {
   const { t } = useTranslation();
   const openWindow = useWindowStore((s) => s.openWindow);
+  const setViewMode = usePrefsStore((s) => s.setViewMode);
   const copyEmail = useCopyEmail();
 
   const contactLinks = [
@@ -222,6 +254,17 @@ export function AboutApp() {
             </div>
 
             <div className="flex items-center gap-1.5 flex-shrink-0">
+              <LiquidGlass
+                variant="button"
+                as="button"
+                onClick={() => setViewMode('reader')}
+                radius={10}
+                className="lg-text flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-gray-200 hover:brightness-110 transition-[filter]"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                {t('about.act.simpleView')}
+              </LiquidGlass>
+
               <LiquidGlass
                 variant="button"
                 as="button"
@@ -372,11 +415,22 @@ export function AboutApp() {
           <section>
             <SectionTitle>{t('about.decisionsTitle')}</SectionTitle>
             <div className="space-y-2.5">
-              {DECISIONS.map((key) => (
+              {DECISIONS.map(({ key, adrPath }) => (
                 <LiquidGlass variant="card" key={key} radius={12} className="p-4">
-                  <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-                    {t(`about.decision.${key}.title`)}
-                  </h3>
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      {t(`about.decision.${key}.title`)}
+                    </h3>
+                    <a
+                      href={`${portfolioConfig.repo}/blob/main/${adrPath}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-300 hover:underline flex-shrink-0"
+                    >
+                      {t('about.act.adr')}
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
                   <p className="text-xs text-gray-600 dark:text-gray-300 mt-1.5 leading-relaxed">
                     {t(`about.decision.${key}.desc`)}
                   </p>

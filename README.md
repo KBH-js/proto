@@ -20,7 +20,8 @@
 - **런타임 동적 매니페스트 등록**: 호스트는 빌드 타임에 원격 앱을 선언하지 않습니다. 부팅 시 `remotes.manifest.json`을 조회해 Module Federation 2.x 런타임 API(`registerRemotes`)로 등록합니다. 온프레미스·SaaS 등 배포 환경별 주소 차이에 호스트 재빌드 없이 대응합니다.
 - **창 단위 장애 격리 및 복구**: 개별 원격 앱의 로드·런타임 오류를 창별 `ErrorBoundary`로 격리합니다. 장애 복구 시 `registerRemotes(..., { force: true })`로 컨테이너 캐시를 초기화하고, 페이지 새로고침 없이 실패한 창만 다시 로드합니다.
 - **단일 스토어 창 시스템**: 창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, `localStorage` 배치 복원을 Zustand 단일 스토어(`windowStore`)로 일원화했습니다.
-- **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링을 일괄 적용하고, 다중 창 환경에서 창이 최소화되거나 다른 창에 가려지면 폴링을 자동 중지하는 가시성 게이트(`host:visibility-changed`)를 포함합니다.
+- **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링을 일괄 적용하고, 다중 창 환경에서 창이 최소화되거나 다른 창에 가려지면 폴링을 자동 중지하는 가시성 게이트(`host:visibility-changed`)와 Compute ↔ Network 간 Cross-MFE 딥링크 브리지(`host:request-navigate` / `host:navigate-app`)를 포함합니다.
+- **리크루터 친화 탐색 (Simple View · 1-Click 데모 · URL 딥링킹)**: OS 창 조작 없이 스크롤로 요약·경력·ADR·이력서를 볼 수 있는 일반 웹 모드(`?view=reader`), 특정 앱/데모로 바로 진입하는 URL 쿼리(`?app=resume`, `?demo=recovery`), 그리고 장애 복구·폴링 게이트를 한 번에 배치·실행하는 1-Click Guided Demo를 제공합니다.
 - **하네스 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E가 PR마다 GitHub Actions에서 자동 실행됩니다. 자세한 내용은 [TESTING.md](./TESTING.md)를 참고하세요.
 
 ## Architecture
@@ -69,11 +70,12 @@ graph TD
     class ReactLib,GlassLib shared
 ```
 
-### 주요 아키텍처 결정
+### 주요 아키텍처 결정 (ADRs)
 
-- **런타임 등록 + 싱글톤 fail-fast**: 원격 주소를 런타임 매니페스트로 주입해 환경별 배포에 대응하고, React/ReactDOM은 싱글톤(`requiredVersion: '^19.0.0'`)으로 강제해 버전 불일치 시 로드 시점에 즉시 실패하도록 구성했습니다.
-- **React Compiler 대응 (`useState` 재시도 래퍼)**: `React.lazy`는 실패한 프로미스를 캐싱하므로 재시도 시 새 래퍼가 필요합니다. `useMemo`는 React Compiler 캐싱과 충돌해 재계산이 생략될 수 있어 `WindowFrame`의 원격 래퍼를 `useState`로 관리합니다.
-- **기계적 검증 가드레일**: 컨벤션을 문서에만 두지 않고 커스텀 ESLint 룰, i18n 타입 미러, PR 단위 Vitest/Playwright CI 게이트로 강제합니다.
+- **런타임 등록 + 싱글톤 fail-fast** ([ADR-001](./docs/adr/001-runtime-manifest-federation.md)): 원격 주소를 런타임 매니페스트로 주입해 환경별 배포에 대응하고, React/ReactDOM은 싱글톤(`requiredVersion: '^19.0.0'`)으로 강제해 버전 불일치 시 로드 시점에 즉시 실패하도록 구성했습니다.
+- **React Compiler 대응 (`useState` 재시도 래퍼)** ([ADR-002](./docs/adr/002-react-compiler-retry-wrapper.md)): `React.lazy`는 실패한 프로미스를 캐싱하므로 재시도 시 새 래퍼가 필요합니다. `useMemo`는 React Compiler 캐싱과 충돌해 재계산이 생략될 수 있어 `WindowFrame`의 원격 래퍼를 `useState`로 관리합니다.
+- **2D 가림 비율 기반 가시성 폴링 게이트** ([ADR-003](./docs/adr/003-visibility-gated-polling.md)): 창 최소화·상위 창 85% 이상 가림·백그라운드 탭 상태를 호스트 브리지 이벤트로 발행해 원격 앱 폴링을 자동 제어합니다.
+- **원격 격리 경계와 기계적 검증 가드레일** ([ADR-004](./docs/adr/004-remote-isolation-vs-shared-boundary.md)): 컨벤션을 문서에만 두지 않고 커스텀 ESLint 룰, i18n 타입 미러, PR 단위 Vitest/Playwright CI 게이트로 강제합니다.
 
 ## Getting Started
 

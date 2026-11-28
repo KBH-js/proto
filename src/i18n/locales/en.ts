@@ -31,6 +31,8 @@ export const en: Resources = {
     toKorean: 'Switch to Korean',
     federationStrip: 'Module Federation · {{count}} remotes',
     openInspector: 'Open Federation Inspector',
+    readerMode: 'Simple web view',
+    desktopMode: 'Desktop view',
   },
   window: {
     close: 'Close window',
@@ -64,6 +66,17 @@ export const en: Resources = {
     filename: 'Resume.pdf',
     openNewTab: 'Open in new tab',
     download: 'Download',
+    mobileNotice:
+      'Mobile browsers often restrict inline PDF embeds. Use the quick summary below or open the full PDF directly.',
+    summaryHeading: 'Career Highlights',
+  },
+  reader: {
+    backToDesktop: 'Switch to Interactive Desktop',
+    launchRecovery: 'Launch Fault Recovery Demo',
+    launchPolling: 'Launch Polling Gate Demo',
+    bannerNote:
+      'Single-page reader view for quick review. Switch back to the interactive MFE desktop anytime to try live demos.',
+    resumeTitle: 'Resume',
   },
   inspector: {
     title: 'Federation Inspector',
@@ -97,6 +110,12 @@ export const en: Resources = {
     chaosToast: "Injected a fault into '{{name}}'. Use Try Again in the open window to recover.",
     healToast: 'Restored all remotes to their healthy URLs.',
     notLoaded: '—',
+    savedPolls: 'Polls suppressed',
+    savedPollsCaption: '5s polling ticks skipped while hidden',
+    demoRecovery: '1-Click fault recovery demo',
+    demoPolling: '1-Click polling gate demo',
+    demoRecoveryToast: 'Injected a Network fault automatically. Click Try Again in the right window to recover.',
+    demoPollingToast: 'Stacked Network over Compute. Watch visibility-gated polling pause automatically.',
     explainer:
       'Each remote is registered at boot from URLs in the manifest. Fault injection reproduces a broken chunk after redeploy; only the affected window fails and recovers on retry.',
   },
@@ -164,6 +183,10 @@ export const en: Resources = {
       ci: 'CI runs',
       theme: 'Toggle theme',
       locale: 'Toggle language',
+      demoRecovery: '1-Click fault demo',
+      demoPolling: '1-Click polling demo',
+      adr: 'Read ADR',
+      simpleView: 'Simple view',
     },
     decisionsTitle: 'Key Architectural Decisions',
     decision: {

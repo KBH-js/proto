@@ -12,4 +12,14 @@ interface Window {
     string,
     { visible: boolean; reason: 'visible' | 'minimized' | 'occluded' | 'background' }
   >;
+  /** True when embedded in the host shell (seeded by src/federation/hostBridge.ts). */
+  __PROTO_HOST_BRIDGE__?: boolean;
+  /** Pending cross-MFE navigation intent seeded by the host bridge. */
+  __PROTO_PENDING_NAV__?: {
+    targetApp: 'network' | 'compute';
+    resourceType: 'network' | 'floatingIp' | 'server';
+    query: string;
+    sourceApp: string;
+    timestamp: number;
+  } | null;
 }
