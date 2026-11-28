@@ -15,6 +15,8 @@ export type ServerStatus =
   | 'SHELVED';
 /** Human-readable instance power state. */
 export type PowerState = 'RUNNING' | 'SHUTDOWN' | 'PAUSED' | 'NOSTATE' | 'CRASHED';
+/** Power lifecycle action supported by the compute control plane. */
+export type ServerAction = 'start' | 'stop' | 'reboot';
 export type HypervisorState = 'up' | 'down';
 export type HypervisorStatus = 'enabled' | 'disabled';
 export type VolumeStatus = 'in-use' | 'available' | 'error';

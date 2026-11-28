@@ -123,7 +123,7 @@ export function ReaderLayout() {
                 <h1 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">
                   {portfolioConfig.owner.name}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25">
                   <span
                     className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"
                     aria-hidden="true"
@@ -157,7 +157,7 @@ export function ReaderLayout() {
               <button
                 type="button"
                 onClick={handleBackToDesktop}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-accent text-white text-xs font-semibold hover:brightness-110 transition-[filter]"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition-colors"
               >
                 <Monitor className="w-3.5 h-3.5" />
                 {t('reader.backToDesktop')}
@@ -184,7 +184,7 @@ export function ReaderLayout() {
               <button
                 type="button"
                 onClick={handleLaunchPolling}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
               >
                 <Activity className="w-3.5 h-3.5" />
                 {t('reader.launchPolling')}
@@ -302,7 +302,7 @@ export function ReaderLayout() {
                   href={pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent text-white text-xs font-semibold hover:brightness-110 transition-[filter]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   {t('resume.openNewTab')}

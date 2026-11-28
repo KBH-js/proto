@@ -1,11 +1,19 @@
-import { useQuery } from '@tanstack/react-query';
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, ArrowUpRight, Play, RotateCw, Square, X } from 'lucide-react';
 import { computeApi } from '../data/computeApi';
-import type { Server } from '../data/types';
+import type { Server, ServerAction } from '../data/types';
 import type { TFunction } from '../i18n';
 import { usePollingGate } from '../polling';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
+
+function applyOptimisticAction(server: Server, action: ServerAction): Server {
+  if (action === 'stop') {
+    return { ...server, status: 'SHUTOFF', powerState: 'SHUTDOWN', taskState: null };
+  }
+  return { ...server, status: 'ACTIVE', powerState: 'RUNNING', taskState: null };
+}
 
 /**
  * Detail for the selected instance: spec, its addresses, and its volume
@@ -16,6 +24,39 @@ import { LoadingRows, ErrorState, EmptyState } from './states';
  */
 export function DetailPanel({ server, t }: { server: Server | null; t: TFunction }) {
   const { refetchInterval } = usePollingGate();
+  const qc = useQueryClient();
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [lastServerId, setLastServerId] = useState<string | null>(server?.id ?? null);
+
+  if ((server?.id ?? null) !== lastServerId) {
+    setLastServerId(server?.id ?? null);
+    setMutationError(null);
+  }
+
+  const actionMutation = useMutation({
+    mutationFn: ({ serverId, action }: { serverId: string; action: ServerAction }) =>
+      computeApi.performAction(serverId, action),
+    onMutate: async ({ serverId, action }) => {
+      setMutationError(null);
+      await qc.cancelQueries({ queryKey: ['servers'] });
+      const previousServers = qc.getQueryData<Server[]>(['servers']);
+      qc.setQueryData<Server[]>(['servers'], (old) =>
+        old?.map((s) => (s.id === serverId ? applyOptimisticAction(s, action) : s)),
+      );
+      return { previousServers };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousServers) {
+        qc.setQueryData<Server[]>(['servers'], context.previousServers);
+      }
+      setMutationError(t('actionRollbackError'));
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['servers'] });
+      void qc.invalidateQueries({ queryKey: ['summary'] });
+    },
+  });
+
   const volumesQ = useQuery({
     queryKey: ['volumes', server?.id],
     queryFn: () => computeApi.listVolumes(server!.id),
@@ -38,6 +79,14 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
   }
 
   const hasHostBridge = typeof window !== 'undefined' && Boolean(window.__PROTO_HOST_BRIDGE__);
+  const actionsDisabled = server.locked || actionMutation.isPending;
+  const lockedTitle = server.locked ? t('actionLockedTip') : undefined;
+  const showStart = server.status === 'SHUTOFF' || server.status === 'PAUSED';
+  const showStopAndReboot = server.status === 'ACTIVE';
+
+  const triggerAction = (action: ServerAction) => {
+    actionMutation.mutate({ serverId: server.id, action });
+  };
 
   const navigateToNetwork = (resourceType: 'network' | 'floatingIp', query: string) => {
     window.dispatchEvent(
@@ -83,7 +132,72 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
             {server.tenant} · {server.host}
           </span>
         </div>
+        {(showStart || showStopAndReboot) && (
+          <div className="flex flex-shrink-0 items-center gap-1.5">
+            {showStart && (
+              <button
+                type="button"
+                data-testid="action-start"
+                disabled={actionsDisabled}
+                title={lockedTitle}
+                onClick={() => triggerAction('start')}
+                className="inline-flex items-center gap-1 rounded-md bg-ok/15 px-2 py-1 text-2xs font-semibold text-ok transition-colors hover:bg-ok/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Play className="h-3 w-3" aria-hidden="true" />
+                {t('actionStart')}
+              </button>
+            )}
+            {showStopAndReboot && (
+              <>
+                <button
+                  type="button"
+                  data-testid="action-stop"
+                  disabled={actionsDisabled}
+                  title={lockedTitle}
+                  onClick={() => triggerAction('stop')}
+                  className="inline-flex items-center gap-1 rounded-md bg-danger/15 px-2 py-1 text-2xs font-semibold text-danger transition-colors hover:bg-danger/25 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Square className="h-3 w-3" aria-hidden="true" />
+                  {t('actionStop')}
+                </button>
+                <button
+                  type="button"
+                  data-testid="action-reboot"
+                  disabled={actionsDisabled}
+                  title={lockedTitle}
+                  onClick={() => triggerAction('reboot')}
+                  className="inline-flex items-center gap-1 rounded-md bg-sunken px-2 py-1 text-2xs font-semibold text-body transition-colors hover:bg-line disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <RotateCw className="h-3 w-3" aria-hidden="true" />
+                  {t('actionReboot')}
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Inline mutation rollback banner */}
+      {mutationError && (
+        <div
+          role="alert"
+          data-testid="mutation-error"
+          className="flex items-center justify-between gap-2 border-b border-danger/30 bg-danger/10 px-3 py-1.5 text-xs text-danger"
+        >
+          <div className="flex min-w-0 items-center gap-1.5">
+            <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+            <span className="truncate">{mutationError}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMutationError(null)}
+            aria-label={t('dismissBanner')}
+            className="rounded p-0.5 text-danger transition-colors hover:bg-danger/15"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 overflow-auto p-3 space-y-4">
         {/* Spec */}

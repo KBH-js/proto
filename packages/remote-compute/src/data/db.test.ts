@@ -1,9 +1,14 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as db from './db';
 
 beforeEach(() => {
+  db.resetDb();
   db.setOutage(false);
   db.setLatency(0);
+});
+
+afterEach(() => {
+  db.resetDb();
 });
 
 describe('db selectors', () => {
@@ -52,5 +57,66 @@ describe('db selectors', () => {
     db.setOutage(true);
     await expect(db.listServers()).rejects.toThrow(/outage/i);
     await expect(db.getSummary()).rejects.toThrow(/unreachable/i);
+  });
+});
+
+describe('db mutations (performServerAction)', () => {
+  it('stops an ACTIVE server and updates summary activeServers', async () => {
+    const before = await db.getSummary();
+    const updated = await db.performServerAction('srv-0001', 'stop');
+    expect(updated.status).toBe('SHUTOFF');
+    expect(updated.powerState).toBe('SHUTDOWN');
+    expect(updated.taskState).toBeNull();
+
+    const after = await db.getSummary();
+    expect(after.activeServers).toBe(before.activeServers - 1);
+  });
+
+  it('starts a SHUTOFF server and restores ACTIVE/RUNNING', async () => {
+    const before = await db.getSummary();
+    const updated = await db.performServerAction('srv-0006', 'start');
+    expect(updated.status).toBe('ACTIVE');
+    expect(updated.powerState).toBe('RUNNING');
+    expect(updated.taskState).toBeNull();
+
+    const after = await db.getSummary();
+    expect(after.activeServers).toBe(before.activeServers + 1);
+  });
+
+  it('reboots an ACTIVE server and keeps valid ISO launchedAt', async () => {
+    const updated = await db.performServerAction('srv-0001', 'reboot');
+    expect(updated.status).toBe('ACTIVE');
+    expect(updated.powerState).toBe('RUNNING');
+    expect(updated.taskState).toBeNull();
+    expect(Number.isNaN(Date.parse(updated.launchedAt))).toBe(false);
+  });
+
+  it('rejects with 404 when server does not exist', async () => {
+    await expect(db.performServerAction('srv-missing', 'stop')).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+
+  it('rejects with 409 when server is locked', async () => {
+    await expect(db.performServerAction('srv-0003', 'stop')).rejects.toMatchObject({
+      status: 409,
+    });
+  });
+
+  it('rejects with 503 when outage is armed without mutating state', async () => {
+    db.setOutage(true);
+    await expect(db.performServerAction('srv-0001', 'stop')).rejects.toMatchObject({
+      status: 503,
+    });
+    db.setOutage(false);
+    const list = await db.listServers();
+    expect(list.find((s) => s.id === 'srv-0001')?.status).toBe('ACTIVE');
+  });
+
+  it('resetDb restores pristine seed state', async () => {
+    await db.performServerAction('srv-0001', 'stop');
+    db.resetDb();
+    const list = await db.listServers();
+    expect(list.find((s) => s.id === 'srv-0001')?.status).toBe('ACTIVE');
   });
 });

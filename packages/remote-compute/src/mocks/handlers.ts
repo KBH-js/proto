@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import * as db from '../data/db';
+import type { ServerAction } from '../data/types';
 
 /**
  * MSW REST handlers over the shared in-memory db. Used by the standalone
@@ -30,4 +31,12 @@ export const handlers = [
     ok(() => db.listVolumes(String(params.id))),
   ),
   http.get('*/api/compute/summary', () => ok(() => db.getSummary())),
+  http.post('*/api/compute/servers/:id/action', async ({ params, request }) => {
+    const body = (await request.json().catch(() => ({}))) as { action?: ServerAction };
+    const { action } = body;
+    if (action !== 'start' && action !== 'stop' && action !== 'reboot') {
+      return HttpResponse.json({ error: 'Invalid server action' }, { status: 400 });
+    }
+    return ok(() => db.performServerAction(String(params.id), action));
+  }),
 ];

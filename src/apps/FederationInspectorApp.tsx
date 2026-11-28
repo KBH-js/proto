@@ -6,9 +6,11 @@ import {
   AlertTriangle,
   Play,
   ShieldAlert,
+  ShieldCheck,
   HeartPulse,
   PauseCircle,
   Layers,
+  Gauge,
 } from 'lucide-react';
 import { useAppRegistry } from '../registry/appRegistry';
 import { useFederationStore, type RemoteStatus } from '../store/federationStore';
@@ -23,6 +25,8 @@ import {
 import { computeWindowVisibility } from '../utils/windowGeometry';
 import { useTranslation, translateAppTitle } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
+import { HarnessTab } from './inspector/HarnessTab';
+import { PerformanceTab } from './inspector/PerformanceTab';
 
 /**
  * Federation Inspector — makes the runtime Module Federation layer visible.
@@ -55,8 +59,11 @@ const STATUS_LABEL: Record<RemoteStatus, string> = {
   chaos: 'inspector.stChaos',
 };
 
+type InspectorTab = 'remotes' | 'harness' | 'perf';
+
 export function FederationInspectorApp() {
   const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState<InspectorTab>('remotes');
   const entries = useAppRegistry((s) => s.entries);
   const registryStatus = useAppRegistry((s) => s.status);
   const telemetry = useFederationStore((s) => s.remotes);
@@ -136,9 +143,9 @@ export function FederationInspectorApp() {
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-neutral-900 overflow-auto text-gray-800 dark:text-neutral-100">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/80 dark:bg-neutral-900">
-        <div className="flex items-center gap-3">
+      {/* Header + 3-Tab Bar */}
+      <div className="px-5 pt-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/80 dark:bg-neutral-900">
+        <div className="flex items-center gap-3 pb-3">
           <div className="w-10 h-10 rounded-xl bg-gray-200/70 dark:bg-white/10 flex items-center justify-center text-gray-700 dark:text-gray-200">
             <Activity className="w-5 h-5" />
           </div>
@@ -147,9 +154,49 @@ export function FederationInspectorApp() {
             <p className="text-xs text-gray-500 dark:text-gray-400">{t('inspector.subtitle')}</p>
           </div>
         </div>
+
+        <div role="tablist" aria-label={t('inspector.title')} className="flex items-center gap-1 -mb-px">
+          {(
+            [
+              { id: 'remotes', label: t('inspector.tabRemotes'), icon: Server },
+              { id: 'harness', label: t('inspector.tabHarness'), icon: ShieldCheck },
+              { id: 'perf', label: t('inspector.tabPerf'), icon: Gauge },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`inspector-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`inspector-panel-${tab.id}`}
+                data-testid={`inspector-tab-${tab.id}`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3 py-2 text-xs border-b-2 transition-colors ${
+                  selected
+                    ? 'border-indigo-600 text-indigo-700 font-semibold dark:border-indigo-400 dark:text-indigo-300'
+                    : 'border-transparent text-gray-500 hover:text-gray-800 font-medium dark:text-gray-400 dark:hover:text-gray-200'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="flex-1 p-5 space-y-5">
+      <div
+        role="tabpanel"
+        id={`inspector-panel-${activeTab}`}
+        aria-labelledby={`inspector-tab-${activeTab}`}
+        className="flex-1 p-5 space-y-5"
+      >
+        {activeTab === 'remotes' && (
+          <>
         {/* Top summary — React singleton + registry status + polls suppressed */}
         <div className="grid grid-cols-1 @md:grid-cols-3 gap-3">
           <div className="p-3.5 rounded-xl border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
@@ -343,6 +390,11 @@ export function FederationInspectorApp() {
           <AlertTriangle className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
           <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">{t('inspector.explainer')}</p>
         </div>
+          </>
+        )}
+
+        {activeTab === 'harness' && <HarnessTab />}
+        {activeTab === 'perf' && <PerformanceTab />}
       </div>
     </div>
   );

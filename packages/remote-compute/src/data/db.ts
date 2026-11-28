@@ -15,6 +15,7 @@
  */
 import type {
   Server,
+  ServerAction,
   Flavor,
   Hypervisor,
   VolumeAttachment,
@@ -87,7 +88,7 @@ const hypervisors: Hypervisor[] = [
   },
 ];
 
-const servers: Server[] = [
+const initialServers: readonly Server[] = [
   {
     id: 'srv-0001', name: 'web-a-01', status: 'ACTIVE', powerState: 'RUNNING', taskState: null,
     flavorId: 'flv-0001', imageName: 'ubuntu-22.04', host: 'compute-01', availabilityZone: 'az-a',
@@ -169,6 +170,17 @@ const servers: Server[] = [
   },
 ];
 
+function cloneServer(s: Server): Server {
+  return { ...s, addresses: s.addresses.map((a) => ({ ...a })) };
+}
+
+let servers: Server[] = initialServers.map(cloneServer);
+
+/** Restore mutable in-memory dataset back to pristine seed data (for tests). */
+export function resetDb(): void {
+  servers = initialServers.map(cloneServer);
+}
+
 /**
  * Deterministic volume attachments per server: every booted server carries a
  * boot volume sized by its flavor disk; db/worker servers get an extra data
@@ -177,7 +189,7 @@ const servers: Server[] = [
  */
 function buildVolumes(): Record<string, VolumeAttachment[]> {
   const map: Record<string, VolumeAttachment[]> = {};
-  servers.forEach((srv) => {
+  initialServers.forEach((srv) => {
     if (srv.status === 'BUILD') {
       map[srv.id] = [];
       return;
@@ -214,7 +226,41 @@ const volumesByServer = buildVolumes();
 // ---- Selectors (async, latency + outage aware) ------------------------------
 
 export function listServers(): Promise<Server[]> {
-  return respond(servers.map((s) => ({ ...s })));
+  return respond(servers.map(cloneServer));
+}
+
+/**
+ * Execute a server lifecycle power action (`start` | `stop` | `reboot`).
+ * Respects configured latency and rejects 503 when an outage is armed
+ * before mutating any state. Rejects 404 if unknown, 409 if locked.
+ */
+export async function performServerAction(
+  serverId: string,
+  action: ServerAction,
+): Promise<Server> {
+  await respond(undefined);
+  const idx = servers.findIndex((s) => s.id === serverId);
+  if (idx === -1) {
+    throw new ComputeApiError(404, `Server ${serverId} not found`);
+  }
+  const current = servers[idx];
+  if (current.locked) {
+    throw new ComputeApiError(409, `Server ${current.name} is locked`);
+  }
+  const updated: Server =
+    action === 'stop'
+      ? { ...current, status: 'SHUTOFF', powerState: 'SHUTDOWN', taskState: null }
+      : action === 'start'
+        ? { ...current, status: 'ACTIVE', powerState: 'RUNNING', taskState: null }
+        : {
+            ...current,
+            status: 'ACTIVE',
+            powerState: 'RUNNING',
+            taskState: null,
+            launchedAt: new Date().toISOString(),
+          };
+  servers[idx] = updated;
+  return cloneServer(updated);
 }
 
 export function listFlavors(): Promise<Flavor[]> {

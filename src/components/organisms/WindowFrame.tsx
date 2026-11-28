@@ -334,6 +334,8 @@ export function WindowFrame({ window: win }: WindowFrameProps) {
       <LiquidGlass
         ref={frameRef}
         variant="window"
+        role="region"
+        aria-label={displayTitle}
         className={`
           flex flex-col h-full
           overflow-hidden
