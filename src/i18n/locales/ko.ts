@@ -101,9 +101,18 @@ export const ko = {
   },
   about: {
     role: 'Frontend Engineer · 5년 차',
+    hiringStatus: '시니어 FE · 플랫폼 아키텍처 포지션 오픈',
+    sendEmail: '이메일 보내기',
     scopeNote:
       '실무에서 설계한 마이크로 프론트엔드 웹 셸 아키텍처를 원본 코드 반출 없이 새로 구현한 포트폴리오입니다.',
     openResume: '이력서 보기',
+    metricsTitle: '주요 성과 지표',
+    metrics: {
+      microApps: '마이크로 앱 온프레미스 통합',
+      compilerMemos: 'React Compiler 수동 메모 제거',
+      verifyWait: '일평균 로컬 검증 대기 (p50)',
+      orgMembers: '조직도 가상 스크롤·페이지네이션',
+    },
     profileTitle: '소개 및 경력 요약',
     summary:
       '다중 앱이 결합된 프론트엔드의 모듈 경계 설계와 검증 파이프라인 자동화에 강점이 있습니다. AI 에이전트를 활용한 병렬 개발 환경에서 ADR로 경계를 정의하고, 작업 시점의 하네스(Hook/Lint)부터 CI 게이트까지 자동화해 프로덕션 품질을 통제합니다.',
