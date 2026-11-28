@@ -12,6 +12,7 @@ import './index.css';
 import { networkApi } from './data/networkApi';
 import { setOutage, isOutage } from './data/db';
 import { useT } from './i18n';
+import { PollingGateContext, useWindowPollingGate } from './polling';
 import { SummaryCards } from './components/SummaryCards';
 import { NetworkTable } from './components/NetworkTable';
 import { DetailPanel } from './components/DetailPanel';
@@ -44,13 +45,46 @@ export default function NetworkApp() {
 }
 
 function Dashboard() {
+  const [outage, setOutageState] = useState(isOutage());
+  const gate = useWindowPollingGate('network', outage);
+  return (
+    <PollingGateContext.Provider value={gate}>
+      <DashboardContent outage={outage} setOutageState={setOutageState} gate={gate} />
+    </PollingGateContext.Provider>
+  );
+}
+
+function DashboardContent({
+  outage,
+  setOutageState,
+  gate,
+}: {
+  outage: boolean;
+  setOutageState: (next: boolean) => void;
+  gate: ReturnType<typeof useWindowPollingGate>;
+}) {
   const { t } = useT();
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [outage, setOutageState] = useState(isOutage());
 
-  const summaryQ = useQuery({ queryKey: ['summary'], queryFn: networkApi.getSummary });
-  const networksQ = useQuery({ queryKey: ['networks'], queryFn: networkApi.listNetworks });
+  const summaryQ = useQuery({
+    queryKey: ['summary'],
+    queryFn: networkApi.getSummary,
+    refetchInterval: gate.refetchInterval,
+  });
+  const networksQ = useQuery({
+    queryKey: ['networks'],
+    queryFn: networkApi.listNetworks,
+    refetchInterval: gate.refetchInterval,
+  });
+
+  // Track successful sync ticks so evaluators can watch polling run / freeze.
+  const [syncCount, setSyncCount] = useState(0);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(0);
+  if (summaryQ.dataUpdatedAt > 0 && summaryQ.dataUpdatedAt !== lastUpdatedAt) {
+    setLastUpdatedAt(summaryQ.dataUpdatedAt);
+    setSyncCount((c) => c + 1);
+  }
 
   const toggleOutage = () => {
     const next = !outage;
@@ -65,6 +99,16 @@ function Dashboard() {
 
   const networks = networksQ.data ?? [];
   const selected = networks.find((n) => n.id === selectedId) ?? null;
+
+  const pollLabel = gate.active
+    ? `${t('pollActive')}${syncCount > 0 ? ` #${syncCount}` : ''}`
+    : gate.reason === 'occluded'
+      ? t('pollPausedOccluded')
+      : gate.reason === 'minimized'
+        ? t('pollPausedMinimized')
+        : gate.reason === 'background'
+          ? t('pollPausedBackground')
+          : t('pollPausedOutage');
 
   return (
     // @container: layout responds to the app's own width — required because the
@@ -92,6 +136,20 @@ function Dashboard() {
         {/* Button labels collapse to icons below @md so narrow windows keep
             room for the title (each keeps an aria-label). */}
         <div className="flex flex-shrink-0 items-center gap-1.5">
+          <span
+            data-testid="polling-gate-badge"
+            data-polling-state={gate.active ? 'active' : gate.reason}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-medium tabular-nums ${
+              gate.active ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                gate.active ? 'bg-ok animate-pulse' : 'bg-warn'
+              }`}
+            />
+            {pollLabel}
+          </span>
           <button
             onClick={refresh}
             aria-label={t('refresh')}

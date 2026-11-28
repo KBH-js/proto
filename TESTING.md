@@ -27,7 +27,7 @@ pnpm test:watch  # watch mode
 
 | Suite | Kind | What it locks down |
 |-------|------|--------------------|
-| `src/utils/windowGeometry.test.ts` | unit | Aero-snap rects, edge/corner detection, size + titlebar-above-taskbar clamping |
+| `src/utils/windowGeometry.test.ts` | unit | Aero-snap rects, edge/corner detection, size + titlebar clamping, 2D occlusion ratio (`computeCoveredRatio`) and visibility gate (`computeWindowVisibility`) |
 | `src/store/windowStore.test.ts` | unit | single-instance launch, cascade + zIndex compaction, focus/close/minimize/restore promotion, snap vs maximize |
 | `src/store/prefsStore.test.ts` | unit | browser-language locale detection (`detectLocale`) |
 | `src/registry/appRegistry.test.ts` | unit (mocked catalog) | remote-catalog merge into seeded locals, StrictMode in-flight join, dev-HMR re-init after store reset, degrade-on-failure without retry |
@@ -70,6 +70,7 @@ Specs (`e2e/*.spec.ts`):
 - `remote-load` — Network loads through the MF runtime (MFE:DEV badge, load toast)
 - `window-ops` — maximize / minimize (genie) / restore from taskbar
 - `failure-recovery` — Inspector "Break" → per-frame ErrorBoundary → "Try Again" recovers
+- `polling-gate` — 5s polling active when visible, pauses when occluded by another window or minimized, and resumes when uncovered
 - `prefs` — theme class toggle on the shell root, ko/en locale switch
 
 `e2e/fixtures.ts` seeds localStorage (`proto-desktop:prefs` → en/dark,

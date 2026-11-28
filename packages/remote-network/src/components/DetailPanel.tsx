@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { networkApi } from '../data/networkApi';
 import type { CloudNetwork } from '../data/types';
 import type { TFunction } from '../i18n';
+import { usePollingGate } from '../polling';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
 
@@ -12,10 +13,12 @@ import { LoadingRows, ErrorState, EmptyState } from './states';
  * instant from cache.
  */
 export function DetailPanel({ network, t }: { network: CloudNetwork | null; t: TFunction }) {
+  const { refetchInterval } = usePollingGate();
   const portsQ = useQuery({
     queryKey: ['ports', network?.id],
     queryFn: () => networkApi.listPorts(network!.id),
     enabled: !!network,
+    refetchInterval,
   });
 
   if (!network) {

@@ -12,7 +12,7 @@
 - **런타임 동적 매니페스트 등록**: 호스트는 빌드 타임에 원격 앱을 선언하지 않습니다. 부팅 시 `remotes.manifest.json`을 조회해 Module Federation 2.x 런타임 API(`registerRemotes`)로 등록합니다. 온프레미스·SaaS 등 배포 환경별 주소 차이에 호스트 재빌드 없이 대응합니다.
 - **창 단위 장애 격리 및 복구**: 개별 원격 앱의 로드·런타임 오류를 창별 `ErrorBoundary`로 격리합니다. 장애 복구 시 `registerRemotes(..., { force: true })`로 컨테이너 캐시를 초기화하고, 페이지 새로고침 없이 실패한 창만 다시 로드합니다.
 - **단일 스토어 창 시스템**: 창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, `localStorage` 배치 복원을 Zustand 단일 스토어(`windowStore`)로 일원화했습니다.
-- **클라우드 리소스 대시보드 (원격 앱 2종)**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 캐싱, MSW 목 REST(+ 인메모리 폴백), 호스트 `.dark`·언어 브리지, 장애 시뮬레이션을 포함합니다.
+- **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링을 일괄 적용하고, 다중 창 환경에서 창이 최소화되거나 다른 창에 가려지면 폴링을 자동 중지하는 가시성 게이트(`host:visibility-changed`)를 포함합니다.
 - **하네스 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E가 PR마다 GitHub Actions에서 자동 실행됩니다. 자세한 내용은 [TESTING.md](./TESTING.md)를 참고하세요.
 
 ## Architecture

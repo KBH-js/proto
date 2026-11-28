@@ -1,16 +1,17 @@
 import { usePrefsStore, type Locale, type Theme } from '../store/prefsStore';
+import { useWindowStore } from '../store/windowStore';
+import {
+  computeWindowVisibility,
+  type AppVisibilityState,
+} from '../utils/windowGeometry';
 
 /**
- * Host → remote preferences bridge.
+ * Host → remote federation bridge.
  *
- * Remotes are independent builds and cannot import the host's i18n/theme.
- * This bridge exposes the shell's `locale`/`theme` to them via the documented
- * convention (REMOTES.md): a seeded global for the initial synchronous read,
- * plus a `host:*` CustomEvent on every change so remotes re-render in sync.
- *
- * Theme rides the shell's `.dark` ancestor class for free, so the event is
- * emitted mainly for remotes that prefer to drive theming in JS. Locale has no
- * DOM signal, so the event is the primary channel there.
+ * Remotes are independent builds and cannot import host stores. This bridge
+ * exposes shell `locale`, `theme`, and per-app window visibility (`visible`,
+ * `minimized`, `occluded`, `background`) through seeded globals plus `host:*`
+ * CustomEvents so remotes stay in sync across the Module Federation boundary.
  */
 
 let started = false;
@@ -26,19 +27,58 @@ function emitTheme(theme: Theme): void {
   window.dispatchEvent(new CustomEvent('host:theme-changed', { detail: { theme } }));
 }
 
-/** Wire the prefs store to the bridge. Idempotent — safe under StrictMode. */
+function visibilityEqual(
+  a: Record<string, AppVisibilityState>,
+  b: Record<string, AppVisibilityState>,
+): boolean {
+  const keysA = Object.keys(a);
+  const keysB = Object.keys(b);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    if (!b[key] || a[key].visible !== b[key].visible || a[key].reason !== b[key].reason) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function emitVisibility(visibility: Record<string, AppVisibilityState>): void {
+  window.__PROTO_APP_VISIBILITY__ = visibility;
+  window.dispatchEvent(new CustomEvent('host:visibility-changed', { detail: { visibility } }));
+}
+
+/** Wire prefs and window visibility to the bridge. Idempotent — safe under StrictMode. */
 export function initHostBridge(): void {
   if (started) return;
   started = true;
 
-  // Seed globals and document lang so remotes and browser UI stay in sync.
   const { locale, theme } = usePrefsStore.getState();
   document.documentElement.lang = locale;
   window.__PROTO_LOCALE__ = locale;
   window.__PROTO_THEME__ = theme;
 
+  let lastVisibility = computeWindowVisibility(
+    useWindowStore.getState().windows,
+    document.hidden,
+  );
+  window.__PROTO_APP_VISIBILITY__ = lastVisibility;
+
+  const syncVisibility = () => {
+    const next = computeWindowVisibility(
+      useWindowStore.getState().windows,
+      document.hidden,
+    );
+    if (!visibilityEqual(lastVisibility, next)) {
+      lastVisibility = next;
+      emitVisibility(next);
+    }
+  };
+
   usePrefsStore.subscribe((state, prev) => {
     if (state.locale !== prev.locale) emitLocale(state.locale);
     if (state.theme !== prev.theme) emitTheme(state.theme);
   });
+
+  useWindowStore.subscribe(syncVisibility);
+  document.addEventListener('visibilitychange', syncVisibility);
 }

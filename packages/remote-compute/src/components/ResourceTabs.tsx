@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { computeApi } from '../data/computeApi';
 import type { TFunction } from '../i18n';
+import { usePollingGate } from '../polling';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
 
@@ -11,7 +12,12 @@ const toGib = (mb: number) => Math.round(mb / 1024);
 
 /** Hypervisors table — its own `['hypervisors']` query; cached across tab switches. */
 function HypervisorsTable({ t }: { t: TFunction }) {
-  const q = useQuery({ queryKey: ['hypervisors'], queryFn: computeApi.listHypervisors });
+  const { refetchInterval } = usePollingGate();
+  const q = useQuery({
+    queryKey: ['hypervisors'],
+    queryFn: computeApi.listHypervisors,
+    refetchInterval,
+  });
   if (q.isPending) return <LoadingRows rows={3} />;
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} t={t} />;
   if (q.data.length === 0) return <EmptyState t={t} />;
@@ -54,7 +60,12 @@ function HypervisorsTable({ t }: { t: TFunction }) {
 
 /** Flavors table — its own `['flavors']` query (shared with the detail panel). */
 function FlavorsTable({ t }: { t: TFunction }) {
-  const q = useQuery({ queryKey: ['flavors'], queryFn: computeApi.listFlavors });
+  const { refetchInterval } = usePollingGate();
+  const q = useQuery({
+    queryKey: ['flavors'],
+    queryFn: computeApi.listFlavors,
+    refetchInterval,
+  });
   if (q.isPending) return <LoadingRows rows={3} />;
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} t={t} />;
   if (q.data.length === 0) return <EmptyState t={t} />;
