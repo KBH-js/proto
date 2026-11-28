@@ -75,6 +75,10 @@ Specs (`e2e/*.spec.ts`):
 - `cross-mfe` — Compute network/floating-IP deep-link opens Network and auto-selects/highlights the target resource
 - `guided-demo` — 1-click fault recovery and polling gate scenarios arrange windows and verify live state
 - `reader-and-deeplink` — `/?view=reader`, `/?app=resume` URL deep-links and Desktop ↔ Simple web view toggle
+- `compute-mutation` — Compute power actions (`Start`/`Stop`) with optimistic cache updates, search, and `ISSUES` status filter
+- `command-palette` — `Ctrl/Cmd+K` Spotlight command palette search, keyboard execution, and `Escape` close
+- `inspector-tabs` — Inspector 3-tab switching (`Remotes & Chaos`, `Harness & Gates` live ESLint simulator, `Performance` Web Vitals & MF chunks)
+- `a11y` — `@axe-core/playwright` WCAG 2.1 AA gate (zero critical/serious violations across Desktop, About, Inspector, and Simple web view in dark/light themes)
 - `prefs` — theme class toggle on the shell root, ko/en locale switch
 
 `e2e/fixtures.ts` seeds localStorage (`proto-desktop:prefs` → en/dark,

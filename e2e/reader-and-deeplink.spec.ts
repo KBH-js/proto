@@ -30,7 +30,7 @@ test('clicking Simple web view in the desktop taskbar switches to ReaderLayout',
 }) => {
   await bootDesktop(page);
 
-  await page.getByRole('button', { name: 'Simple web view' }).click();
+  await page.getByTestId('system-tray').getByRole('button', { name: 'Simple web view' }).click();
 
   await expect(page.getByText('Byunghoon Kang', { exact: true })).toBeVisible({ timeout: 10_000 });
   await expect(

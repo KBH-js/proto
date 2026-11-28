@@ -27,6 +27,8 @@ export function ServerTable({
       {servers.map((s) => (
         <li key={s.id}>
           <button
+            type="button"
+            aria-current={selectedId === s.id ? 'true' : undefined}
             onClick={() => onSelect(s.id)}
             className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors hover:bg-sunken ${
               selectedId === s.id ? 'bg-accent-soft' : ''

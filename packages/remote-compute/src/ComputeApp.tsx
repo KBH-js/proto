@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Server as ServerIcon, RefreshCw, Zap } from 'lucide-react';
+import { Server as ServerIcon, RefreshCw, Search, Zap } from 'lucide-react';
 // CSS must be imported by the exposed module so its styles (and the scoped
 // design tokens) are injected when the host loads this app via MF.
 import './index.css';
@@ -17,7 +17,22 @@ import { SummaryCards } from './components/SummaryCards';
 import { ServerTable } from './components/ServerTable';
 import { DetailPanel } from './components/DetailPanel';
 import { ResourceTabs } from './components/ResourceTabs';
-import { LoadingRows, ErrorState } from './components/states';
+import { LoadingRows, ErrorState, EmptyState } from './components/states';
+
+type StatusFilter = 'ALL' | 'ACTIVE' | 'ISSUES';
+
+const ISSUE_STATUSES = new Set(['ERROR', 'DOWN', 'SHUTOFF', 'PAUSED', 'BUILD']);
+const SPARKLINE_SERIES = [11, 8, 12, 5, 9, 4, 10, 6];
+
+function sparklinePoints(tick: number): string {
+  const len = SPARKLINE_SERIES.length;
+  const offset = tick % len;
+  return Array.from({ length: len }, (_, i) => {
+    const x = Math.round((i / (len - 1)) * 44) + 2;
+    const y = SPARKLINE_SERIES[(i + offset) % len];
+    return `${x},${y}`;
+  }).join(' ');
+}
 
 // Remote-internal QueryClient — NOT shared with the host. Each remote owns its
 // own cache; only react/react-dom are negotiated as MF singletons.
@@ -66,6 +81,8 @@ function DashboardContent({
   const { t } = useT();
   const qc = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
 
   const summaryQ = useQuery({
     queryKey: ['summary'],
@@ -98,7 +115,25 @@ function DashboardContent({
   const refresh = () => qc.invalidateQueries();
 
   const servers = serversQ.data ?? [];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredServers = servers.filter((s) => {
+    if (statusFilter === 'ACTIVE' && s.status !== 'ACTIVE') return false;
+    if (statusFilter === 'ISSUES' && !ISSUE_STATUSES.has(s.status)) return false;
+    if (!normalizedQuery) return true;
+    return (
+      s.name.toLowerCase().includes(normalizedQuery) ||
+      s.tenant.toLowerCase().includes(normalizedQuery) ||
+      s.imageName.toLowerCase().includes(normalizedQuery) ||
+      s.host.toLowerCase().includes(normalizedQuery)
+    );
+  });
   const selected = servers.find((s) => s.id === selectedId) ?? null;
+
+  const filterChips: Array<{ id: StatusFilter; label: string }> = [
+    { id: 'ALL', label: t('filterAll') },
+    { id: 'ACTIVE', label: t('filterActive') },
+    { id: 'ISSUES', label: t('filterIssues') },
+  ];
 
   const pollLabel = gate.active
     ? `${t('pollActive')}${syncCount > 0 ? ` #${syncCount}` : ''}`
@@ -136,20 +171,38 @@ function DashboardContent({
         {/* Button labels collapse to icons below @md so narrow windows keep
             room for the title (each keeps an aria-label). */}
         <div className="flex flex-shrink-0 items-center gap-1.5">
-          <span
-            data-testid="polling-gate-badge"
-            data-polling-state={gate.active ? 'active' : gate.reason}
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-medium tabular-nums ${
-              gate.active ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'
-            }`}
-          >
+          <div className="inline-flex items-center gap-1.5">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 16"
+              data-testid="polling-sparkline"
+              data-tick={syncCount}
+              className={`hidden h-4 w-12 @sm:block ${gate.active ? 'text-ok' : 'text-warn'}`}
+            >
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={sparklinePoints(syncCount)}
+              />
+            </svg>
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                gate.active ? 'bg-ok animate-pulse' : 'bg-warn'
+              data-testid="polling-gate-badge"
+              data-polling-state={gate.active ? 'active' : gate.reason}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-2xs font-medium tabular-nums ${
+                gate.active ? 'bg-ok/15 text-ok' : 'bg-warn/15 text-warn'
               }`}
-            />
-            {pollLabel}
-          </span>
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  gate.active ? 'bg-ok animate-pulse' : 'bg-warn'
+                }`}
+              />
+              {pollLabel}
+            </span>
+          </div>
           <button
             onClick={refresh}
             aria-label={t('refresh')}
@@ -191,14 +244,54 @@ function DashboardContent({
           <div className="border-b border-line px-3 py-2 text-2xs font-semibold uppercase tracking-wider text-muted">
             {t('sumInstances')}
           </div>
+          <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-sunken/50 px-2.5 py-2">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={t('searchPlaceholder')}
+                placeholder={t('searchPlaceholder')}
+                data-testid="search-input"
+                className="w-full rounded-md border border-line bg-panel py-1 pl-7 pr-2 text-xs text-body placeholder:text-faint focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div className="flex flex-shrink-0 items-center gap-1" role="group">
+              {filterChips.map((chip) => {
+                const active = statusFilter === chip.id;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    data-testid={`filter-${chip.id.toLowerCase()}`}
+                    onClick={() => setStatusFilter(chip.id)}
+                    className={`rounded-md px-2 py-1 text-2xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-accent text-white'
+                        : 'bg-panel text-muted hover:bg-line hover:text-body'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="flex-1 overflow-auto">
             {serversQ.isPending ? (
               <LoadingRows />
             ) : serversQ.isError ? (
               <ErrorState onRetry={() => serversQ.refetch()} t={t} />
+            ) : filteredServers.length === 0 ? (
+              <EmptyState t={t} />
             ) : (
               <ServerTable
-                servers={servers}
+                servers={filteredServers}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
                 t={t}

@@ -79,6 +79,18 @@ const ko = {
   errorBody: '컴퓨트 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
   retry: '다시 시도',
   empty: '항목 없음',
+  // search & filter
+  searchPlaceholder: '인스턴스 검색...',
+  filterAll: '전체',
+  filterActive: '활성',
+  filterIssues: '이상',
+  // power actions
+  actionStart: '시작',
+  actionStop: '중지',
+  actionReboot: '재부팅',
+  actionLockedTip: '잠긴 인스턴스에서는 전원 작업을 실행할 수 없습니다',
+  actionRollbackError: '컨트롤 플레인 오류로 작업이 취소되어 이전 상태로 복구되었습니다.',
+  dismissBanner: '닫기',
 };
 
 // ko is the source shape; its value types widen to `string` (no `as const`),
@@ -146,6 +158,16 @@ const en: Dict = {
   errorBody: 'Cannot reach the compute control plane. Disable the simulated outage and try again.',
   retry: 'Retry',
   empty: 'No items',
+  searchPlaceholder: 'Search instances...',
+  filterAll: 'All',
+  filterActive: 'Active',
+  filterIssues: 'Issues',
+  actionStart: 'Start',
+  actionStop: 'Stop',
+  actionReboot: 'Reboot',
+  actionLockedTip: 'Power actions are disabled on locked instances',
+  actionRollbackError: 'Action rolled back due to a control-plane error.',
+  dismissBanner: 'Dismiss',
 };
 
 const dictionaries: Record<Locale, Dict> = { ko, en };
