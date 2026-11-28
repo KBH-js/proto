@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="52%" stop-color="#4f46e5" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+    <linearGradient id="glass" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="12" y1="4" x2="36" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded square desktop backdrop -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sheen)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Frosted glass terminal window -->
+  <rect x="9" y="11" width="46" height="42" rx="9" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.36" stroke-width="1.25" />
+
+  <!-- Subtle window titlebar separator & control dots -->
+  <line x1="10" y1="22" x2="54" y2="22" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1" />
+  <circle cx="16.5" cy="16.5" r="1.8" fill="#ffffff" fill-opacity="0.72" />
+  <circle cx="22.5" cy="16.5" r="1.8" fill="#ffffff" fill-opacity="0.5" />
+  <circle cx="28.5" cy="16.5" r="1.8" fill="#ffffff" fill-opacity="0.34" />
+
+  <!-- Terminal prompt >_ glyph -->
+  <path
+    d="M19 31.5L28 38L19 44.5"
+    stroke="#ffffff"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <line
+    x1="32.5"
+    y1="44.5"
+    x2="44.5"
+    y2="44.5"
+    stroke="#e0f2fe"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+</svg>

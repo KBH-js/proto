@@ -7,8 +7,8 @@
  *
  * Token contract:
  *   - Public design tokens `--glass-*` (tint, highlight, drop, blur, …) are
- *     defined by the host in index.css :root / .dark and surfaced in the
- *     Design Tokens app. They flip with the shell theme.
+ *     defined by the host in index.css :root / .dark and flip with the shell
+ *     theme.
  *   - Per-instance geometry `--lg-blur|--lg-saturate|--lg-radius` is set INLINE
  *     by the <LiquidGlass> component per variant (so inline wins the cascade),
  *     falling back to the `--glass-*` tokens, then to literals so a remote can

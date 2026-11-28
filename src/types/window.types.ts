@@ -47,7 +47,7 @@ export interface AppConfig {
   componentType: string;
   title: string;
   icon: string;
-  /** Defaults to 50% of viewport */
+  /** Optional preferred size retained in manifest/config schema; windowStore computes viewport-scaled uniform sizing */
   defaultSize?: Size;
   /** Defaults to DEFAULT_MIN_SIZE */
   minSize?: Size;
@@ -63,7 +63,7 @@ export interface WindowStore {
   closeWindow: (id: string) => void;
   focusWindow: (id: string) => void;
   minimizeWindow: (id: string) => void;
-  /** Minimizes every open window (used to clear the stage for the guide tour) */
+  /** Minimizes every open window */
   minimizeAll: () => void;
   maximizeWindow: (id: string) => void;
   /** Restores a window from minimized or maximized state */

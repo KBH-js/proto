@@ -5,7 +5,7 @@ interface DesktopIconProps {
   icon: string;
   label: string;
   onLaunch: () => void;
-  /** Registry component type — exposed as data-app-icon so the guide tour can anchor to it */
+  /** Registry component type — exposed as data-app-icon for DOM selectors and E2E tests */
   componentType?: string;
 }
 

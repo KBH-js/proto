@@ -102,9 +102,18 @@ export const en: Resources = {
   },
   about: {
     role: 'Frontend Engineer · 5 years',
+    hiringStatus: 'Open to Senior FE · Platform Architecture Roles',
+    sendEmail: 'Send email',
     scopeNote:
       'A standalone implementation of the micro-frontend web shell architecture designed in production, built without proprietary code.',
     openResume: 'View Resume',
+    metricsTitle: 'Key Impact Metrics',
+    metrics: {
+      microApps: 'Micro apps integrated on-prem',
+      compilerMemos: 'Manual memos removed via Compiler',
+      verifyWait: 'Daily local verify wait (p50)',
+      orgMembers: 'Org picker virtualized members',
+    },
     profileTitle: 'Profile & Experience',
     summary:
       'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define boundaries with ADRs and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',

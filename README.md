@@ -7,6 +7,14 @@
 
 **Live Demo:** [proto-six-iota.vercel.app](https://proto-six-iota.vercel.app/)
 
+## Preview
+
+![KBH-Desktop Overview](./docs/assets/desktop-dark.png)
+
+| 창 단위 장애 격리 및 복구 | 독립 원격 클라우드 대시보드 및 5초 폴링 게이트 |
+| :---: | :---: |
+| ![Fault Isolation & Recovery](./docs/assets/fault-recovery.png) | ![Cloud Dashboards & Polling Gate](./docs/assets/cloud-dashboards.png) |
+
 ## 주요 구현
 
 - **런타임 동적 매니페스트 등록**: 호스트는 빌드 타임에 원격 앱을 선언하지 않습니다. 부팅 시 `remotes.manifest.json`을 조회해 Module Federation 2.x 런타임 API(`registerRemotes`)로 등록합니다. 온프레미스·SaaS 등 배포 환경별 주소 차이에 호스트 재빌드 없이 대응합니다.

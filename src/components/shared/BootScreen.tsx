@@ -9,7 +9,7 @@ import { useTranslation } from '../../i18n';
 interface BootScreenProps {
   /** Called once the splash may be dismissed (registry resolved + min elapsed) */
   onBootComplete: () => void;
-  /** Small floor so an instant catalog resolve doesn't flash the splash */
+  /** Small floor (default 120ms) so an instant catalog resolve doesn't flash the splash */
   minDuration?: number;
 }
 
@@ -18,16 +18,16 @@ interface BootScreenProps {
  *
  * Honest by construction: the spinner runs until the app catalog actually
  * resolves — `initializeAppRegistry()` flips the registry out of 'loading'
- * (ready) or 'degraded' — not on a scripted timer. `minDuration` is only a
- * small floor so a sub-frame resolve doesn't flash. Its sole job is to hold the
- * desktop until the remote catalog is registered, avoiding a half-empty flash
- * where remote icons pop in late.
+ * (ready) or 'degraded' — not on a scripted timer. `minDuration` (default 120ms)
+ * is only a small floor so a sub-frame resolve doesn't flash. Its sole job is to
+ * hold the desktop until the remote catalog is registered, avoiding a half-empty
+ * flash where remote icons pop in late.
  *
  * Self-scopes the `dark` class (it mounts outside the shell root) so glass
  * tokens + `dark:` variants track the persisted theme, and paints the colour
  * wallpaper behind a frosted card that refracts it.
  */
-export function BootScreen({ onBootComplete, minDuration = 400 }: BootScreenProps) {
+export function BootScreen({ onBootComplete, minDuration = 120 }: BootScreenProps) {
   const { t } = useTranslation();
   const isDark = usePrefsStore((s) => s.theme === 'dark');
   const status = useAppRegistry((s) => s.status);

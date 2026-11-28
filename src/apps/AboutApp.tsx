@@ -6,6 +6,7 @@ import {
   Github,
   Linkedin,
   Mail,
+  Copy,
   Sun,
   Moon,
   ArrowUpRight,
@@ -38,6 +39,13 @@ interface DemoItem {
 }
 
 const EXPERIENCE_KEYS = ['aiPlatform', 'cloudPlatform', 'tmax'] as const;
+
+const IMPACT_METRICS = [
+  { key: 'microApps', value: '10+' },
+  { key: 'compilerMemos', value: '2,400+' },
+  { key: 'verifyWait', value: '3.5h → 0.5h' },
+  { key: 'orgMembers', value: '100k+' },
+] as const;
 
 const DEMOS: DemoItem[] = [
   {
@@ -198,9 +206,18 @@ export function AboutApp() {
         <div className="max-w-3xl mx-auto">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <h1 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
-                {portfolioConfig.owner.name}
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                  {portfolioConfig.owner.name}
+                </h1>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"
+                    aria-hidden="true"
+                  />
+                  {t('about.hiringStatus')}
+                </span>
+              </div>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{t('about.role')}</p>
             </div>
 
@@ -233,6 +250,19 @@ export function AboutApp() {
                 </Tooltip>
               ))}
 
+              <Tooltip label={t('about.sendEmail')}>
+                <LiquidGlass
+                  variant="button"
+                  as="a"
+                  href={`mailto:${portfolioConfig.owner.email}`}
+                  radius={10}
+                  className="lg-text flex items-center p-1.5 text-gray-700 dark:text-gray-200 hover:brightness-110 transition-[filter]"
+                  aria-label={t('about.sendEmail')}
+                >
+                  <Mail className="w-4 h-4" />
+                </LiquidGlass>
+              </Tooltip>
+
               <Tooltip label={t('taskbar.copyEmail')}>
                 <LiquidGlass
                   variant="button"
@@ -242,7 +272,7 @@ export function AboutApp() {
                   className="lg-text flex items-center p-1.5 text-gray-700 dark:text-gray-200 hover:brightness-110 transition-[filter]"
                   aria-label={t('taskbar.copyEmail')}
                 >
-                  <Mail className="w-4 h-4" />
+                  <Copy className="w-4 h-4" />
                 </LiquidGlass>
               </Tooltip>
             </div>
@@ -256,6 +286,27 @@ export function AboutApp() {
 
       <div className="flex-1 px-6 py-6">
         <div className="max-w-3xl mx-auto space-y-8">
+          {/* Quantified Impact Strip */}
+          <section aria-label={t('about.metricsTitle')}>
+            <div className="grid grid-cols-2 @xl:grid-cols-4 gap-2.5">
+              {IMPACT_METRICS.map((metric) => (
+                <LiquidGlass
+                  key={metric.key}
+                  variant="card"
+                  radius={12}
+                  className="px-3.5 py-3 flex flex-col justify-between"
+                >
+                  <span className="text-base @2xl:text-lg font-bold tracking-tight tabular-nums whitespace-nowrap text-gray-900 dark:text-white">
+                    {metric.value}
+                  </span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300 mt-1 leading-snug break-keep">
+                    {t(`about.metrics.${metric.key}`)}
+                  </span>
+                </LiquidGlass>
+              ))}
+            </div>
+          </section>
+
           {/* Profile & Experience Summary */}
           <section>
             <SectionTitle>{t('about.profileTitle')}</SectionTitle>
