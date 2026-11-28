@@ -1,0 +1,159 @@
+# Sync public/resume.pdf from Google Docs.
+#
+# Exports the resume Google Doc as PDF, validates that the response is a real
+# PDF (blocking accidental 401 HTML commits if sharing settings change), and
+# compares rendered page hashes so Google Docs' volatile /CreationDate metadata
+# does not create no-op PRs on weekly runs.
+#
+# Required repo secret:
+#   RESUME_GDOC_ID — Google Docs document ID (doc shared as "Anyone with link: Viewer")
+# Optional repo secret:
+#   RESUME_SYNC_TOKEN — PAT with contents/pull-requests write if you want
+#                       sync PRs to also trigger on:pull_request CI workflows.
+name: Sync Resume PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force update even when rendered PDF pages are unchanged'
+        type: boolean
+        default: false
+  schedule:
+    # Weekly on Monday at 09:00 KST (00:00 UTC)
+    - cron: '0 0 * * 1'
+
+concurrency:
+  group: sync-resume
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.RESUME_SYNC_TOKEN || github.token }}
+
+      - name: Install poppler-utils for PDF validation and visual diff
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Export and validate resume PDF from Google Docs
+        id: export
+        env:
+          RESUME_GDOC_ID: ${{ secrets.RESUME_GDOC_ID }}
+          FORCE_UPDATE: ${{ inputs.force == true }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$RESUME_GDOC_ID" ]; then
+            echo "::error::RESUME_GDOC_ID secret is not set."
+            exit 1
+          fi
+
+          TMP_DIR="$(mktemp -d)"
+          NEW_PDF="$TMP_DIR/resume.pdf"
+          URL="https://docs.google.com/document/d/${RESUME_GDOC_ID}/export?format=pdf"
+
+          HTTP_CODE="$(curl -sSL -w '%{http_code}' -o "$NEW_PDF" "$URL")"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "::error::Google Docs export returned HTTP ${HTTP_CODE}. Ensure the doc is shared as 'Anyone with the link: Viewer'."
+            exit 1
+          fi
+
+          MAGIC="$(head -c 5 "$NEW_PDF" || true)"
+          if [ "$MAGIC" != "%PDF-" ]; then
+            echo "::error::Downloaded file is not a valid PDF (header: '${MAGIC}'). Check Google Docs sharing permissions."
+            exit 1
+          fi
+
+          FILE_SIZE="$(wc -c < "$NEW_PDF")"
+          if [ "$FILE_SIZE" -lt 10000 ]; then
+            echo "::error::Downloaded PDF is unexpectedly small (${FILE_SIZE} bytes)."
+            exit 1
+          fi
+
+          PAGES="$(pdfinfo "$NEW_PDF" | awk '/^Pages:/ {print $2}')"
+          if [ -z "$PAGES" ] || [ "$PAGES" -lt 1 ]; then
+            echo "::error::Failed to parse page count from exported PDF."
+            exit 1
+          fi
+          echo "Validated exported PDF: ${FILE_SIZE} bytes, ${PAGES} page(s)."
+
+          # Compare rendered pages instead of raw PDF bytes because Google Docs
+          # embeds a fresh timestamp/ID on every export even when content is unchanged.
+          render_hash() {
+            local pdf_path="$1"
+            local out_dir="$2"
+            mkdir -p "$out_dir"
+            pdftoppm -png -r 100 "$pdf_path" "$out_dir/page"
+            (cd "$out_dir" && sha256sum page-*.png | sort) | sha256sum | awk '{print $1}'
+          }
+
+          CHANGED="true"
+          if [ "$FORCE_UPDATE" != "true" ] && [ -f "public/resume.pdf" ]; then
+            OLD_HASH="$(render_hash "public/resume.pdf" "$TMP_DIR/old")"
+            NEW_HASH="$(render_hash "$NEW_PDF" "$TMP_DIR/new")"
+            echo "Existing rendered hash: ${OLD_HASH}"
+            echo "Exported rendered hash: ${NEW_HASH}"
+            if [ "$OLD_HASH" = "$NEW_HASH" ]; then
+              CHANGED="false"
+            fi
+          fi
+
+          if [ "$CHANGED" = "true" ]; then
+            cp "$NEW_PDF" public/resume.pdf
+          fi
+
+          echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "pages=${PAGES}" >> "$GITHUB_OUTPUT"
+          echo "size=${FILE_SIZE}" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and open or update PR
+        if: steps.export.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RESUME_SYNC_TOKEN || github.token }}
+          PAGES: ${{ steps.export.outputs.pages }}
+          SIZE: ${{ steps.export.outputs.size }}
+        run: |
+          set -euo pipefail
+
+          BRANCH="chore/sync-resume"
+          TODAY="$(TZ=Asia/Seoul date +%Y-%m-%d)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add public/resume.pdf
+
+          if git diff --cached --quiet; then
+            echo "No byte-level diff after copy; nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(resume): sync resume.pdf from Google Docs (${TODAY})"
+          git push --force -u origin "$BRANCH"
+
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updated existing PR #${EXISTING_PR}."
+          else
+            PR_BODY="$(printf '%s\n' \
+              'Google Docs 최신 이력서 PDF를 `public/resume.pdf`로 동기화했습니다.' \
+              '' \
+              "- 파일 크기: ${SIZE} bytes" \
+              "- 페이지 수: ${PAGES}p" \
+              '- 검증: HTTP 200, `%PDF-` 시그니처, 렌더링 페이지 해시 비교 통과')"
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(resume): sync resume.pdf (${TODAY})" \
+              --body "$PR_BODY"
+          fi
