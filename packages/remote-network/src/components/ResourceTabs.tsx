@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { networkApi } from '../data/networkApi';
 import type { TFunction } from '../i18n';
+import { usePollingGate } from '../polling';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
 
@@ -9,7 +10,12 @@ type Tab = 'routers' | 'fips';
 
 /** Routers table — its own `['routers']` query; cached across tab switches. */
 function RoutersTable({ t }: { t: TFunction }) {
-  const q = useQuery({ queryKey: ['routers'], queryFn: networkApi.listRouters });
+  const { refetchInterval } = usePollingGate();
+  const q = useQuery({
+    queryKey: ['routers'],
+    queryFn: networkApi.listRouters,
+    refetchInterval,
+  });
   if (q.isPending) return <LoadingRows rows={3} />;
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} t={t} />;
   if (q.data.length === 0) return <EmptyState t={t} />;
@@ -44,7 +50,12 @@ function RoutersTable({ t }: { t: TFunction }) {
 
 /** Floating IPs table — its own `['floatingIps']` query. */
 function FloatingIpsTable({ t }: { t: TFunction }) {
-  const q = useQuery({ queryKey: ['floatingIps'], queryFn: networkApi.listFloatingIps });
+  const { refetchInterval } = usePollingGate();
+  const q = useQuery({
+    queryKey: ['floatingIps'],
+    queryFn: networkApi.listFloatingIps,
+    refetchInterval,
+  });
   if (q.isPending) return <LoadingRows rows={3} />;
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} t={t} />;
   if (q.data.length === 0) return <EmptyState t={t} />;

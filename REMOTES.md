@@ -207,7 +207,7 @@ plus a seeded global for the initial synchronous read:
 
 | Prefix | Direction | Example |
 |--------|-----------|---------|
-| `host:*` | Host → Remote | `host:locale-changed`, `host:theme-changed` |
+| `host:*` | Host → Remote | `host:locale-changed`, `host:theme-changed`, `host:visibility-changed` |
 | `remote:*` | Remote → Host | `remote:request-fullscreen` (reserved) |
 
 - **Locale** — the host seeds `window.__PROTO_LOCALE__` and dispatches
@@ -218,6 +218,12 @@ plus a seeded global for the initial synchronous read:
   sets `darkMode:'class'` and authors CSS-variable tokens scoped to its own root
   (`.dark .remote-x { --token: … }`) reacts to light/dark with no event needed.
   `host:theme-changed` is still emitted for remotes that prefer JS-driven theming.
+- **Visibility / Polling gate** — the host computes per-app visibility
+  (`visible`, `minimized`, `occluded`, `background`) from `windowStore` geometry
+  (`computeWindowVisibility`), seeds `window.__PROTO_APP_VISIBILITY__`, and
+  dispatches `host:visibility-changed` when any app's state changes. Remotes
+  subscribe via `useWindowPollingGate` (`polling.ts`) to pause 5-second status
+  polling whenever minimized or occluded.
 
 ## Deployment (Vercel)
 

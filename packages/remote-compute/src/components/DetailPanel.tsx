@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { computeApi } from '../data/computeApi';
 import type { Server } from '../data/types';
 import type { TFunction } from '../i18n';
+import { usePollingGate } from '../polling';
 import { StatusBadge } from './StatusBadge';
 import { LoadingRows, ErrorState, EmptyState } from './states';
 
@@ -13,15 +14,18 @@ import { LoadingRows, ErrorState, EmptyState } from './states';
  * cache with the bottom tab.
  */
 export function DetailPanel({ server, t }: { server: Server | null; t: TFunction }) {
+  const { refetchInterval } = usePollingGate();
   const volumesQ = useQuery({
     queryKey: ['volumes', server?.id],
     queryFn: () => computeApi.listVolumes(server!.id),
     enabled: !!server,
+    refetchInterval,
   });
   const flavorsQ = useQuery({
     queryKey: ['flavors'],
     queryFn: computeApi.listFlavors,
     enabled: !!server,
+    refetchInterval,
   });
 
   if (!server) {

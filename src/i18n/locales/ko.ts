@@ -83,6 +83,11 @@ export const ko = {
     stLoaded: '로드됨',
     stError: '오류',
     stChaos: '장애 주입됨',
+    pollClosed: '창 닫힘',
+    pollActive: '5s 폴링',
+    pollOccluded: '일시정지 (가려짐)',
+    pollMinimized: '일시정지 (최소화)',
+    pollBackground: '일시정지 (백그라운드)',
     break: '장애 주입',
     breakTitle: '이 원격 앱을 잘못된 URL로 재등록하고 창을 열어 오류 격리와 복구를 확인합니다.',
     healAll: '전체 복구',
@@ -132,8 +137,8 @@ export const ko = {
         desc: '창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, localStorage 배치 복원을 Zustand 단일 스토어로 일원화했습니다. 이 창을 화면 가장자리로 드래그해 확인할 수 있습니다.',
       },
       dashboards: {
-        title: '클라우드 리소스 대시보드 (독립 원격 앱 2종)',
-        desc: '네트워크·컴퓨트 대시보드가 별도 배포된 원격 앱으로 실행됩니다. TanStack Query 캐싱, MSW 목 REST 레이어, 대시보드 내부 장애 시뮬레이션을 포함합니다.',
+        title: '클라우드 리소스 대시보드 및 5초 폴링 게이트',
+        desc: '네트워크·컴퓨트 대시보드가 독립 원격 앱으로 실행되며 모든 상태 쿼리에 5초 폴링이 적용됩니다. 창이 최소화되거나 다른 창에 가려지면 폴링이 자동으로 멈추고, 다시 보이면 재개됩니다.',
       },
       verification: {
         title: '작업 시점 하네스 및 CI 검증 게이트',

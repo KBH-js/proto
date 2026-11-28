@@ -4,6 +4,8 @@ import {
   clampPosition,
   getSnapRect,
   detectSnapZone,
+  computeCoveredRatio,
+  computeWindowVisibility,
   type Viewport,
 } from './windowGeometry';
 import {
@@ -108,5 +110,114 @@ describe('detectSnapZone', () => {
 
   it('resolves coordinates dragged just outside the viewport', () => {
     expect(detectSnapZone(-5, 50, VP)).toBe('top-left');
+  });
+});
+
+describe('computeCoveredRatio', () => {
+  const target = { x: 100, y: 100, w: 400, h: 300 };
+
+  it('returns 0 with no overlapping occluders', () => {
+    expect(computeCoveredRatio(target, [])).toBe(0);
+    expect(computeCoveredRatio(target, [{ x: 600, y: 100, w: 200, h: 200 }])).toBe(0);
+  });
+
+  it('returns 1 when covered by a single enclosing window', () => {
+    expect(computeCoveredRatio(target, [{ x: 0, y: 0, w: 1000, h: 800 }])).toBe(1);
+  });
+
+  it('computes exact union coverage across overlapping occluders without double-counting', () => {
+    // Left half + overlapping middle/right half together cover 100% of target
+    const left = { x: 100, y: 100, w: 250, h: 300 };
+    const right = { x: 250, y: 100, w: 250, h: 300 };
+    expect(computeCoveredRatio(target, [left, right])).toBeCloseTo(1, 5);
+
+    // Partial cover: 200x300 = 50% of 400x300
+    expect(computeCoveredRatio(target, [{ x: 100, y: 100, w: 200, h: 300 }])).toBeCloseTo(0.5, 5);
+  });
+});
+
+describe('computeWindowVisibility', () => {
+  it('marks minimized windows as minimized and ignores them as occluders', () => {
+    const result = computeWindowVisibility([
+      {
+        componentType: 'network',
+        position: { x: 100, y: 100 },
+        size: { w: 600, h: 400 },
+        zIndex: 100,
+        isMinimized: false,
+      },
+      {
+        componentType: 'compute',
+        position: { x: 0, y: 0 },
+        size: { w: 1000, h: 800 },
+        zIndex: 101,
+        isMinimized: true,
+      },
+    ]);
+
+    expect(result.network).toEqual({ visible: true, reason: 'visible' });
+    expect(result.compute).toEqual({ visible: false, reason: 'minimized' });
+  });
+
+  it('marks a lower window as occluded when covered >= 85% by higher windows', () => {
+    // Cascaded identical window shifted by 30px covers >90% of a 900x600 window
+    const result = computeWindowVisibility([
+      {
+        componentType: 'network',
+        position: { x: 100, y: 50 },
+        size: { w: 900, h: 600 },
+        zIndex: 100,
+        isMinimized: false,
+      },
+      {
+        componentType: 'compute',
+        position: { x: 130, y: 80 },
+        size: { w: 900, h: 600 },
+        zIndex: 101,
+        isMinimized: false,
+      },
+    ]);
+
+    expect(result.network).toEqual({ visible: false, reason: 'occluded' });
+    expect(result.compute).toEqual({ visible: true, reason: 'visible' });
+  });
+
+  it('keeps side-by-side windows both visible', () => {
+    const result = computeWindowVisibility([
+      {
+        componentType: 'network',
+        position: { x: 0, y: 0 },
+        size: { w: 500, h: 700 },
+        zIndex: 100,
+        isMinimized: false,
+      },
+      {
+        componentType: 'compute',
+        position: { x: 500, y: 0 },
+        size: { w: 500, h: 700 },
+        zIndex: 101,
+        isMinimized: false,
+      },
+    ]);
+
+    expect(result.network).toEqual({ visible: true, reason: 'visible' });
+    expect(result.compute).toEqual({ visible: true, reason: 'visible' });
+  });
+
+  it('marks every window as background when document is hidden', () => {
+    const result = computeWindowVisibility(
+      [
+        {
+          componentType: 'network',
+          position: { x: 0, y: 0 },
+          size: { w: 500, h: 500 },
+          zIndex: 100,
+          isMinimized: false,
+        },
+      ],
+      true,
+    );
+
+    expect(result.network).toEqual({ visible: false, reason: 'background' });
   });
 });

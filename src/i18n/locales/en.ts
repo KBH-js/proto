@@ -84,6 +84,11 @@ export const en: Resources = {
     stLoaded: 'Loaded',
     stError: 'Error',
     stChaos: 'Fault injected',
+    pollClosed: 'Closed',
+    pollActive: '5s poll',
+    pollOccluded: 'Paused (occluded)',
+    pollMinimized: 'Paused (minimized)',
+    pollBackground: 'Paused (background)',
     break: 'Break',
     breakTitle: 'Re-register this remote with an invalid URL and open its window to verify isolation and recovery.',
     healAll: 'Heal all',
@@ -133,8 +138,8 @@ export const en: Resources = {
         desc: 'Focus order, z-index normalization, minimize/maximize, edge snapping, and localStorage layout restoration live in one Zustand store. Drag this window to a screen edge to test snapping.',
       },
       dashboards: {
-        title: 'Cloud resource dashboards (2 remote apps)',
-        desc: 'Network and Compute dashboards run as independently deployed remotes with TanStack Query caching, an MSW-mocked REST layer, and in-app outage simulation.',
+        title: 'Cloud resource dashboards with 5s visibility-gated polling',
+        desc: 'Network and Compute dashboards run as independent remotes with a shared 5-second polling gate across all status queries. Polling pauses automatically when a window is minimized or covered by another window, and resumes when visible.',
       },
       verification: {
         title: 'Authoring-time harnesses and CI verification gates',

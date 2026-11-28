@@ -5,6 +5,7 @@ import { useFederationStore, type RemoteStatus } from '../store/federationStore'
 import { useWindowStore } from '../store/windowStore';
 import { useToastStore } from '../store/toastStore';
 import { forceRefreshRemote } from '../federation/runtime';
+import { computeWindowVisibility } from '../utils/windowGeometry';
 import { useTranslation, translateAppTitle } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
 
@@ -45,11 +46,13 @@ export function FederationInspectorApp() {
   const registryStatus = useAppRegistry((s) => s.status);
   const telemetry = useFederationStore((s) => s.remotes);
   const markChaos = useFederationStore((s) => s.markChaos);
+  const windows = useWindowStore((s) => s.windows);
   const openWindow = useWindowStore((s) => s.openWindow);
   const closeWindow = useWindowStore((s) => s.closeWindow);
   const addToast = useToastStore((s) => s.addToast);
 
   const remoteApps = Object.values(entries).filter((e) => e.isRemote && e.remote);
+  const visibilityMap = computeWindowVisibility(windows);
 
   const handleOpen = (componentType: string, title: string) => {
     openWindow(componentType, title);
@@ -162,6 +165,16 @@ export function FederationInspectorApp() {
                 const isDev = (tele?.resolvedFrom ?? (entry.includes('localhost') ? 'dev' : 'prod')) === 'dev';
                 const isChaos = tele?.resolvedFrom === 'chaos';
                 const title = translateAppTitle(t, e.defaultConfig.componentType, e.defaultConfig.title);
+                const vis = visibilityMap[e.defaultConfig.componentType];
+                const pollBadge = !vis
+                  ? { label: t('inspector.pollClosed'), tone: 'bg-gray-100 text-gray-500 dark:bg-white/10 dark:text-gray-400', state: 'closed' }
+                  : vis.visible
+                    ? { label: t('inspector.pollActive'), tone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', state: 'active' }
+                    : vis.reason === 'minimized'
+                      ? { label: t('inspector.pollMinimized'), tone: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', state: 'minimized' }
+                      : vis.reason === 'occluded'
+                        ? { label: t('inspector.pollOccluded'), tone: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', state: 'occluded' }
+                        : { label: t('inspector.pollBackground'), tone: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300', state: 'background' };
 
                 return (
                   <li key={remote.name} className="px-3 py-2.5">
@@ -197,9 +210,18 @@ export function FederationInspectorApp() {
                       </div>
 
                       <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                        <span className={`px-1.5 py-0.5 rounded-full text-3xs font-semibold ${STATUS_STYLE[status]}`}>
-                          {t(STATUS_LABEL[status])}
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            data-testid={`inspector-poll-${e.defaultConfig.componentType}`}
+                            data-polling-state={pollBadge.state}
+                            className={`px-1.5 py-0.5 rounded-full text-3xs font-semibold ${pollBadge.tone}`}
+                          >
+                            {pollBadge.label}
+                          </span>
+                          <span className={`px-1.5 py-0.5 rounded-full text-3xs font-semibold ${STATUS_STYLE[status]}`}>
+                            {t(STATUS_LABEL[status])}
+                          </span>
+                        </div>
                         <span className="text-2xs text-gray-500 dark:text-gray-400 tabular-nums">
                           {tele?.lastLoadMs != null ? `${tele.lastLoadMs}ms` : t('inspector.notLoaded')}
                           <span className="text-gray-300 dark:text-gray-600"> · </span>
