@@ -47,17 +47,51 @@ test('Desktop + About window has no critical/serious WCAG 2.1 AA violations in d
   expectNoSeriousViolations(lightResults);
 });
 
-test('Federation Inspector window has no critical/serious WCAG 2.1 AA violations in dark mode', async ({
+test('Federation Inspector tabs (Remotes, Harness, Performance) have no critical/serious WCAG 2.1 AA violations', async ({
   page,
 }) => {
   await bootDesktop(page);
 
   await page.locator('[data-app-icon="inspector"]').click();
-  await expect(page.getByRole('region', { name: 'Inspector' })).toBeVisible();
+  const inspectorRegion = page.getByRole('region', { name: 'Inspector' });
+  await expect(inspectorRegion).toBeVisible();
   await expect(page.getByText('Federation Inspector', { exact: true })).toBeVisible();
 
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expectNoSeriousViolations(results);
+  const remotesResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(remotesResults);
+
+  await inspectorRegion.getByTestId('inspector-tab-harness').click();
+  await expect(inspectorRegion.getByTestId('harness-sim-result')).toBeVisible();
+  const harnessResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(harnessResults);
+
+  await inspectorRegion.getByTestId('inspector-tab-perf').click();
+  await expect(inspectorRegion.getByTestId('perf-vital-lcp')).toBeVisible();
+  const perfResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(perfResults);
+});
+
+test('Command Palette and federated Compute/Network dashboards have no critical/serious WCAG 2.1 AA violations', async ({
+  page,
+}) => {
+  await bootDesktop(page);
+
+  await page.keyboard.press('Control+k');
+  await expect(page.getByTestId('command-palette-input')).toBeVisible();
+  const paletteResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(paletteResults);
+  await page.keyboard.press('Escape');
+
+  await page.locator('[data-app-icon="compute"]').click();
+  await expect(page.getByText('Compute Dashboard', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('action-stop')).toBeVisible({ timeout: 15_000 });
+  const computeResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(computeResults);
+
+  await page.locator('[data-app-icon="network"]').click();
+  await expect(page.getByText('Network Dashboard', { exact: true })).toBeVisible({ timeout: 30_000 });
+  const networkResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+  expectNoSeriousViolations(networkResults);
 });
 
 test('Simple web view (/?view=reader) has no critical/serious WCAG 2.1 AA violations in dark and light modes', async ({

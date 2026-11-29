@@ -179,7 +179,12 @@ function DashboardContent({
       n.subnets.some((sub) => sub.cidr.toLowerCase().includes(normalizedQuery))
     );
   });
-  const selected = networks.find((n) => n.id === selectedId) ?? null;
+  const defaultNetwork =
+    networks.find((n) => n.name === 'tenant-a-net') ??
+    networks.find((n) => n.status === 'ACTIVE') ??
+    networks[0] ??
+    null;
+  const selected = (selectedId ? networks.find((n) => n.id === selectedId) : null) ?? defaultNetwork;
 
   const filterChips: Array<{ id: StatusFilter; label: string }> = [
     { id: 'ALL', label: t('filterAll') },
@@ -369,7 +374,7 @@ function DashboardContent({
             ) : (
               <NetworkTable
                 networks={filteredNetworks}
-                selectedId={selectedId}
+                selectedId={selected?.id ?? null}
                 onSelect={setSelectedId}
                 t={t}
               />

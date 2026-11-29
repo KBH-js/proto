@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { isSmallScreen } from '../utils/device';
 
 /**
  * User shell preferences (locale, theme, and session view mode).
@@ -29,12 +30,17 @@ export function detectLocale(): Locale {
     : 'en';
 }
 
-function detectInitialViewMode(): ViewMode {
+export function detectInitialViewMode(): ViewMode {
   if (typeof window === 'undefined') return 'desktop';
   try {
-    return new URLSearchParams(window.location.search).get('view') === 'reader'
-      ? 'reader'
-      : 'desktop';
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get('view');
+    if (viewParam === 'reader') return 'reader';
+    if (viewParam === 'desktop') return 'desktop';
+    // Explicit desktop deep-links (?app=, ?open=, ?demo=) always enter desktop mode.
+    if (params.has('app') || params.has('open') || params.has('demo')) return 'desktop';
+    // Mobile/narrow viewports default to the single-page reader layout for fast scanning.
+    return isSmallScreen() ? 'reader' : 'desktop';
   } catch {
     return 'desktop';
   }

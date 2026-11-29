@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Gauge, RefreshCw, Package } from 'lucide-react';
+import { useFederationStore } from '../../store/federationStore';
 import { useTranslation } from '../../i18n';
 
 interface WebVitalsState {
@@ -95,6 +96,7 @@ function metricTone(value: number | null, goodMax: number, warnMax: number): str
 
 export function PerformanceTab() {
   const { t } = useTranslation();
+  const remotes = useFederationStore((s) => s.remotes);
 
   const [vitals, setVitals] = useState<WebVitalsState>(() => ({
     lcpMs: null,
@@ -108,6 +110,11 @@ export function PerformanceTab() {
     setVitals((prev) => ({ ...prev, ...nav }));
     setChunks(readFederationChunks());
   }, []);
+
+  // Re-read MF resource entries automatically whenever a remote finishes loading.
+  useEffect(() => {
+    setChunks(readFederationChunks());
+  }, [remotes]);
 
   useEffect(() => {
     if (typeof PerformanceObserver === 'undefined') return;
@@ -156,28 +163,28 @@ export function PerformanceTab() {
     {
       id: 'lcp',
       label: 'LCP',
-      caption: 'Largest Contentful Paint',
+      caption: t('inspector.perfCaptions.lcp'),
       display: vitals.lcpMs !== null ? `${vitals.lcpMs} ms` : '—',
       tone: metricTone(vitals.lcpMs, 2500, 4000),
     },
     {
       id: 'cls',
       label: 'CLS',
-      caption: 'Cumulative Layout Shift',
+      caption: t('inspector.perfCaptions.cls'),
       display: vitals.cls !== null ? vitals.cls.toFixed(3) : '0.000',
       tone: metricTone(vitals.cls ?? 0, 0.1, 0.25),
     },
     {
       id: 'dom-interactive',
       label: 'DOM Interactive',
-      caption: 'Navigation timing',
+      caption: t('inspector.perfCaptions.domInteractive'),
       display: vitals.domInteractiveMs !== null ? `${vitals.domInteractiveMs} ms` : '—',
       tone: metricTone(vitals.domInteractiveMs, 1500, 3000),
     },
     {
       id: 'load-event',
       label: 'Load Event',
-      caption: 'Full document load',
+      caption: t('inspector.perfCaptions.loadEvent'),
       display: vitals.loadEventMs !== null ? `${vitals.loadEventMs} ms` : '—',
       tone: metricTone(vitals.loadEventMs, 2500, 4000),
     },
@@ -278,7 +285,9 @@ export function PerformanceTab() {
                             : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300'
                         }`}
                       >
-                        {chunk.cached ? 'cached' : 'network'}
+                        {chunk.cached
+                          ? t('inspector.perfTransferCached')
+                          : t('inspector.perfTransferNetwork')}
                       </span>
                     </td>
                   </tr>

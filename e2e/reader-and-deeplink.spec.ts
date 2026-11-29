@@ -38,3 +38,16 @@ test('clicking Simple web view in the desktop taskbar switches to ReaderLayout',
   ).toBeVisible();
   await expect(page.locator('[data-testid="system-tray"]')).toHaveCount(0);
 });
+
+test('narrow mobile viewports default to ReaderLayout and can switch to desktop', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  await expect(page.getByTestId('reader-layout')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Byunghoon Kang', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Switch to Interactive Desktop' }).click();
+  await expect(page.locator('[data-testid="system-tray"]')).toBeVisible({ timeout: 30_000 });
+});
