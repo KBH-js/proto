@@ -17,6 +17,9 @@
  * each cloud dashboard its own identity while staying in one family.
  */
 .remote-compute {
+  /* Scope wrapper only — it generates no box, so the app root below it lays
+     out exactly as if it were the window's direct child. */
+  display: contents;
   --remote-surface: 255 255 255;
   --remote-panel: 248 250 252;
   --remote-sunken: 241 245 249;

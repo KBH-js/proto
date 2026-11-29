@@ -14,6 +14,9 @@
  * .tsx product code stays token-only and passes the no-raw-colors lint rule.
  */
 .remote-network {
+  /* Scope wrapper only — it generates no box, so the app root below it lays
+     out exactly as if it were the window's direct child. */
+  display: contents;
   --remote-surface: 255 255 255;
   --remote-panel: 248 250 252;
   --remote-sunken: 241 245 249;

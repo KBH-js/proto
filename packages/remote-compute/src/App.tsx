@@ -18,6 +18,9 @@ export default function App() {
   };
 
   return (
+    // Standalone chrome sits outside the exposed app, so it needs its own scope
+    // element for the scoped Tailwind utilities to apply.
+    <div className="remote-compute">
     <div className="h-full w-full">
       <button
         onClick={toggle}
@@ -26,6 +29,7 @@ export default function App() {
         {dark ? 'Light' : 'Dark'}
       </button>
       <ComputeApp />
+    </div>
     </div>
   );
 }

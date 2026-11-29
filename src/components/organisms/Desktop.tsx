@@ -54,14 +54,9 @@ export function Desktop() {
           style={{ bottom: TASKBAR_HEIGHT }}
         >
           <div className="flex flex-col items-center text-center gap-3 max-w-md">
-            <div className="space-y-1">
-              <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900/80 dark:text-white/85">
-                {portfolioConfig.owner.name}
-              </h1>
-              <p className="text-sm sm:text-base text-slate-700/80 dark:text-white/65">
-                {t('about.role')}
-              </p>
-            </div>
+            <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-slate-900/80 dark:text-white/85">
+              {portfolioConfig.owner.name}
+            </h1>
 
             <p className="text-xs font-mono text-slate-700/75 dark:text-white/55">
               {t('desktop.shortcutHint')}

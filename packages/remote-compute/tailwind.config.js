@@ -5,6 +5,11 @@ import containerQueries from '@tailwindcss/container-queries';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Selector strategy: every utility is emitted scoped to `.remote-compute`
+  // descendants, so this remote's stylesheet (injected into the host <head>)
+  // can never override the host's own Tailwind classes — e.g. our `.hidden`
+  // beating the host's `md:flex`. Utilities only apply BELOW the scope element.
+  important: '.remote-compute',
   // The host shell toggles a `dark` class on its root, an ancestor of this
   // remote's DOM. `darkMode:'class'` + CSS-variable tokens = free theme reaction.
   darkMode: 'class',
