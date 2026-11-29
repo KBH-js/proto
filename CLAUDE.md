@@ -2,7 +2,11 @@
 
 pnpm workspace 모노레포. Host(웹 데스크탑 셸, 루트 `src/`)가 Module Federation 2.x **런타임 API**로 Remote 앱들(`packages/remote-network`, `packages/remote-compute`)을 동적 등록·로딩한다. 빌드는 전부 Rsbuild(Rspack). 테스트는 Vitest+MSW(`pnpm test`) + Playwright E2E(`pnpm test:e2e`).
 
-크로스커팅 규약(게이트·가드레일·커밋 컨벤션)은 [AGENTS.md](./AGENTS.md)가 단일 소스다.
+이 파일이 에이전트·사람 공통 규약의 **단일 소스**다(`AGENTS.md`는 이 파일을 가리키는 포인터).
+
+작업별 상세 문서는 필요할 때만 읽는다:
+- Remote 아키텍처·배포·트러블슈팅 → [packages/REMOTES.md](./packages/REMOTES.md)
+- 테스트 레이어·스위트 목록·E2E/스모크 → [e2e/TESTING.md](./e2e/TESTING.md)
 
 ## Commands
 
@@ -43,7 +47,30 @@ Remote (각 `packages/remote-*`): `pnpm dev` — Rsbuild MF 플러그인은 dev 
 - `packages/remote-network` — 클라우드 네트워크 대시보드 remote(포트 5003). MSW-mockable `fetch` REST(`/api/network/*`, 호스트 임베드 시 cross-origin SW 불가 → 인메모리 폴백; 표준은 Vitest node로 검증) + **TanStack Query**(캐싱/로딩/에러/장애 주입). i18n은 remote-local 사전 + `useHostLocale`(아래 브리지), 테마는 `.remote-network` 스코프 CSS-변수 토큰으로 호스트 `.dark`에 반응.
 - `packages/remote-compute` — 클라우드 컴퓨트 대시보드 remote(포트 5004). remote-network와 동일 아키텍처(`/api/compute/*` MSW REST + 인메모리 폴백, TanStack Query, `.remote-compute` 스코프 토큰 — accent만 violet). 시드 데이터의 fixed IP는 remote-network의 플로팅 IP 매핑과 교차 일치.
 - `src/federation/hostBridge.ts` — prefs·가시성→remote 브리지. locale/theme 변화와 창별 가시성(`computeWindowVisibility`: 최소화·상위 창 가림 ≥85%·백그라운드 탭 판별)을 `window.__PROTO_LOCALE__`/`__PROTO_THEME__`/`__PROTO_APP_VISIBILITY__` 시드, `document.documentElement.lang` 동기화, `host:locale-changed`/`host:theme-changed`/`host:visibility-changed` CustomEvent로 발행(`bootstrap.tsx`에서 1회 init). 독립 빌드 remote가 호스트 스토어를 import하지 않고 소비하는 경로.
-- **토큰 가드레일**: `eslint-rules/no-raw-colors.js`(`local/no-raw-colors`)가 `.ts/.tsx`의 raw hex/rgb/hsl을 error로 차단. 색은 토큰 소스(`theme.js`, CSS 변수)·Tailwind 토큰 클래스에서만. 예외: `src/store/toastStore.ts`(콘솔 `%c` 아트, config 오버라이드). `eslint-rules/no-raw-px.js`(`local/no-raw-px`)는 Tailwind arbitrary px(`text-[10px]`, `w-[52px]`)를 차단 — 사이즈는 공유 스케일 토큰(`text-2xs`/`text-3xs` 포함, `theme.js` fontSize가 호스트 tailwind.config에 연결됨) 또는 rem arbitrary 값으로만. 런타임 픽셀 연산(창 지오메트리)은 대상 아님.
+
+## 게이트 (전부 통과해야 머지 가능)
+
+PR을 올리기 전 로컬에서:
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm -r build   # CI verify job과 동일
+pnpm test:e2e                          # Playwright E2E (dev 서버 3개 자동 기동)
+```
+
+같은 검사가 GitHub Actions(`.github/workflows/ci.yml`)에서 PR마다 강제된다: lint · typecheck · Vitest · 호스트 빌드 · 전체 remote 빌드 · E2E.
+추가로 Vercel 배포가 성공할 때마다 `.github/workflows/deploy-smoke.yml`이 배포된 URL에 스모크(`pnpm test:smoke` — manifest 해석·remote CORS·부팅)를 돌린다. Preview 배포의 결과는 PR 커밋에 체크로 붙는다.
+
+## 하드 가드레일 (lint/타입이 기계적으로 차단)
+
+- **raw 컬러·px 금지**: `eslint-rules/no-raw-colors.js`(`local/no-raw-colors`)가 `.ts/.tsx`의 raw hex/rgb/hsl을 error로 차단. 색은 토큰 소스(`theme.js`, CSS 변수)·Tailwind 토큰 클래스에서만. 예외: `src/store/toastStore.ts`(콘솔 `%c` 아트, config 오버라이드). `eslint-rules/no-raw-px.js`(`local/no-raw-px`)는 Tailwind arbitrary px(`text-[10px]`, `w-[52px]`)를 차단 — 사이즈는 공유 스케일 토큰(`text-2xs`/`text-3xs` 포함, `theme.js` fontSize가 호스트 tailwind.config에 연결됨) 또는 rem arbitrary 값으로만. 런타임 픽셀 연산(창 지오메트리)은 대상 아님.
+- **i18n 키는 ko/en 양쪽 필수** — `src/i18n/locales/ko.ts`가 소스, `en.ts`는 ko의 타입 미러(`Resources = typeof ko`). 한쪽에만 키를 추가하면 `tsc -b`(= `pnpm build`)가 실패한다.
+
+## 워크플로 규약
+
+- **새 remote 앱은 반드시 `add-remote-app` skill**로 스캐폴딩 — 수동 미러링 금지 (아래 "새 Remote 추가 절차").
+- 커밋은 conventional commits(`feat(scope):`, `fix(scope):` …), 본문은 한국어 허용.
+- 문서(CLAUDE.md, `packages/REMOTES.md`, `e2e/TESTING.md`, skills)가 실제 코드와 어긋나는 변경을 했다면 같은 PR에서 문서도 갱신한다.
+- **PR 생성 후 autofix · automerge**: PR을 올리면 CI 체크(`verify`, `e2e` 및 배포 스모크)를 끝까지 감시하고, 실패가 발생하면 원인을 수정해 재푸시(autofix)한다. 모든 필수 체크가 통과하면 머지하고 브랜치를 정리(automerge)한다.
 
 ## 새 Remote 추가 절차
 
@@ -53,4 +80,4 @@ Remote (각 `packages/remote-*`): `pnpm dev` — Rsbuild MF 플러그인은 dev 
 2. `public/remotes.manifest.json`에 앱 엔트리 추가 — **호스트 코드 수정 없음**. 아이콘이 새 이름이면 `src/components/shared/appIcons.ts`의 `appIconMap`(+ `getAppIconColor` 틴트)에 추가.
 3. 배포 시: 새 Vercel 프로젝트(root: 해당 패키지), CORS 헤더 유지(vercel.json), `ASSET_PREFIX` env 설정 후 manifest의 `entryUrl` 갱신.
 
-상세 문서: [REMOTES.md](./REMOTES.md)
+상세 문서: [packages/REMOTES.md](./packages/REMOTES.md)

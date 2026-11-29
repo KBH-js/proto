@@ -22,7 +22,7 @@
 - **단일 스토어 창 시스템**: 창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, `localStorage` 배치 복원을 Zustand 단일 스토어(`windowStore`)로 일원화했습니다.
 - **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링을 적용하고, Compute 인스턴스 전원 제어(`Start`/`Stop`)의 낙관적 업데이트·롤백, 가시성 게이트(`host:visibility-changed`), Compute ↔ Network 간 Cross-MFE 딥링크 브리지(`host:request-navigate` / `host:navigate-app`)를 포함합니다.
 - **리크루터·파워유저 친화 탐색 (`⌘K` · Simple View · 1-Click 데모 · URL 딥링킹)**: `Cmd/Ctrl+K` Spotlight 커맨드 팔레트 및 전역 창 단축키(`Alt+W`, `Alt+[`/`]`), OS 창 조작 없이 스크롤·인쇄(PDF)로 요약·경력·이력서를 볼 수 있는 일반 웹 모드(`?view=reader`, 모바일 뷰포트 자동 기본 진입), 특정 앱/데모로 바로 진입하는 URL 쿼리(`?app=resume`, `?demo=recovery`), 1-Click Guided Demo를 제공합니다.
-- **하네스 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트(호스트·팔레트·인스펙터·원격 대시보드)가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` 탭에서 단계별 구성을 확인할 수 있습니다. 자세한 내용은 [TESTING.md](./TESTING.md)를 참고하세요.
+- **하네스 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트(호스트·팔레트·인스펙터·원격 대시보드)가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` 탭에서 단계별 구성을 확인할 수 있습니다. 자세한 내용은 [e2e/TESTING.md](./e2e/TESTING.md)를 참고하세요.
 
 ## Architecture
 
@@ -97,7 +97,7 @@ pnpm dev
 2. `Network` 창만 오류 상태로 격리되고, 다른 창과 데스크톱은 정상 동작합니다.
 3. 오류 창의 **다시 시도(Try Again)** 버튼을 누르면 페이지 새로고침 없이 해당 창만 복구됩니다.
 
-원격 앱 추가 절차와 세부 아키텍처는 [REMOTES.md](./REMOTES.md)를 참고하세요.
+원격 앱 추가 절차와 세부 아키텍처는 [packages/REMOTES.md](./packages/REMOTES.md)를 참고하세요.
 
 ## Tech Stack
 

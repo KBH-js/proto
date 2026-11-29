@@ -21,8 +21,8 @@ code changes** except icon/i18n polish.
 
 **Reference implementation: `packages/remote-compute`** (built by mirroring
 `packages/remote-network`). When in doubt about any file's exact shape, open
-the corresponding file there and mirror it. Deployment details live in
-`REMOTES.md`.
+the corresponding file there and mirror it. Architecture, deployment and troubleshooting live in
+[`packages/REMOTES.md`](../../../packages/REMOTES.md) — read it only when you need that depth.
 
 ## Step 0 — Gather decisions (from the request; do not invent silently)
 
@@ -30,7 +30,7 @@ the corresponding file there and mirror it. Deployment details live in
   `remoteStorage`, module `StorageApp` (exposes `./StorageApp`).
 - **Port**: next free one. Taken so far: 5003 network, 5004 compute.
   Verify against `.claude/launch.json`, `public/remotes.manifest.json`,
-  and the REMOTES.md port table.
+  and the `packages/REMOTES.md` port table.
 - **Domain model**: if it's an OpenStack-style dashboard, base types on the
   real API vocabulary (e.g. Nova: servers/flavors/os-hypervisors) — faithful
   naming is part of the portfolio narrative.
@@ -99,7 +99,7 @@ Invariants that break at runtime if violated — respect the why:
    query lib to `shared`.
 7. **Ports/CORS**: unique dev port + absolute `dev.assetPrefix` (host on :5173
    loads chunks cross-origin) + `server.cors.origin: '*'`; prod uses the
-   `ASSET_PREFIX` env (see vercel.json + REMOTES.md).
+   `ASSET_PREFIX` env (see vercel.json + `packages/REMOTES.md`).
 8. **Tests**: the api contract test imports the shared MSW server via
    `../../../../src/test/msw/server` and `server.use(...handlers)`; root
    vitest includes `packages/**/src/**/*.test.ts`. Set latency 0 and reset
@@ -117,7 +117,7 @@ Invariants that break at runtime if violated — respect the why:
   to the manifest title if missing, but add it — the shell is bilingual).
 - `.claude/launch.json`: add a `remote-<id>` configuration (pnpm -C dev) so
   the dev server is startable via preview tooling.
-- Docs: REMOTES.md port table + deployment table row; CLAUDE.md package list
+- Docs: `packages/REMOTES.md` port table + deployment table row; CLAUDE.md package list
   and a one-line package bullet.
 
 ## Step 3 — Verify (all gates must pass; report results honestly)
@@ -142,4 +142,4 @@ Invariants that break at runtime if violated — respect the why:
 
 New Vercel project rooted at `packages/remote-<id>`, keep vercel.json CORS
 headers, set `ASSET_PREFIX=https://<domain>/`, then update the manifest's
-`entryUrl` and redeploy the host. Full procedure: REMOTES.md → Deployment.
+`entryUrl` and redeploy the host. Full procedure: [`packages/REMOTES.md`](../../../packages/REMOTES.md) → Deployment.
