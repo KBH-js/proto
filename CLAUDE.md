@@ -31,6 +31,7 @@ Remote (각 `packages/remote-*`): `pnpm dev` — Rsbuild MF 플러그인은 dev 
 - Remote 추가/이동은 manifest 수정으로 끝난다 — Host 재빌드 불필요. dev에선 `devEntryUrl`, prod에선 `entryUrl`(각 remote의 `mf-manifest.json`) 사용.
 - 모든 엔트리는 async boundary 필수: `main.tsx`는 `import('./bootstrap')` 한 줄. 어기면 "loadShareSync failed" 에러.
 - **exposed 모듈이 자기 CSS를 직접 import**해야 호스트에서 스타일이 주입된다. `body`/`html` 전역 규칙은 `standalone.css`(standalone 엔트리 전용)에만 — exposed 그래프에 넣으면 호스트 document를 오염시킨다.
+- **Remote Tailwind 유틸리티는 remote 루트로 스코프**한다: 각 remote `tailwind.config.js`에 `important: '.remote-<id>'`(selector strategy). remote CSS는 호스트 `<head>`에 주입되므로, 스코프가 없으면 remote의 `.hidden`·`.grid-cols-1` 등이 호스트의 반응형 variant(`hidden md:flex`, `@md:grid-cols-3`)를 덮어쓴다. 유틸리티는 스코프 요소의 **자손**에만 적용되므로 `.remote-<id>`는 `display: contents` 래퍼로 두고 스타일은 그 안쪽 루트 div에 건다 (standalone `App.tsx`도 같은 래퍼 필요).
 - Remote 로드 실패는 해당 창의 ErrorBoundary에 격리된다. **Try Again** = `registerRemotes([...], { force: true })`로 컨테이너 캐시 초기화 + 새 `React.lazy` 래퍼 교체. 래퍼는 반드시 `useState`로 보관 — `useMemo`는 React Compiler가 재계산을 건너뛰어 캐시된 rejection이 재사용된다 (WindowFrame.tsx).
 - React/ReactDOM은 singleton 공유, `requiredVersion: '^19.0.0'` 양쪽 일치 필수.
 - Remote dev 서버는 절대 URL `dev.assetPrefix` 필수 (cross-origin 청크 로드). prod는 `ASSET_PREFIX` env.

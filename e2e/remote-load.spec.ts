@@ -28,8 +28,9 @@ test('keeps semantic styles intact across both Network and Compute when loaded t
   await expect(windowFrame(page, 'Compute Dashboard')).toBeVisible({ timeout: 30_000 });
 
   const darkStyles = await page.evaluate(() => {
-    const net = document.querySelector('.remote-network');
-    const cmp = document.querySelector('.remote-compute');
+    // `.remote-*` is a `display: contents` scope wrapper; the styled root is its child.
+    const net = document.querySelector('.remote-network > div');
+    const cmp = document.querySelector('.remote-compute > div');
     const hostAccent = document.querySelector('[data-testid="system-tray"] .text-accent');
     const netCs = net ? getComputedStyle(net) : null;
     const cmpCs = cmp ? getComputedStyle(cmp) : null;
@@ -58,4 +59,10 @@ test('keeps semantic styles intact across both Network and Compute when loaded t
   expect(darkStyles.cmpAccent).toBe('167 139 250');
   // Host shell accent fallback stays intact outside remote roots
   expect(parseChannels(darkStyles.hostAccentColor)).toEqual([10, 132, 255]);
+
+  // Remote utilities are scoped to their own subtree, so a remote's `.hidden`
+  // must not override the host's responsive variants (`hidden md:flex`).
+  await expect(
+    page.getByTestId('system-tray').getByRole('button', { name: /Module Federation/ }),
+  ).toBeVisible();
 });

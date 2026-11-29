@@ -25,6 +25,7 @@ import { useWindowStore } from '../store/windowStore';
 import { usePrefsStore } from '../store/prefsStore';
 import { useFederationStore, type InspectorTab } from '../store/federationStore';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../federation/demoScenarios';
+import { useIsSmallScreen } from '../hooks/useIsSmallScreen';
 import { useCopyEmail } from '../hooks/useCopyEmail';
 import { useTranslation, localeSwitch, type TFunction, type TKey } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
@@ -124,6 +125,10 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
   const toggleTheme = usePrefsStore((s) => s.toggleTheme);
   const toggleLocale = usePrefsStore((s) => s.toggleLocale);
   const locale = usePrefsStore((s) => s.locale);
+  const smallScreen = useIsSmallScreen();
+
+  // The polling demo compares two windows side by side — desktop only.
+  if (action.kind === 'demo' && action.scenario === 'polling' && smallScreen) return null;
 
   const base =
     'lg-text inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium hover:brightness-110 transition-[filter]';
@@ -182,9 +187,7 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
           onClick={() =>
             action.scenario === 'recovery' ? runFaultRecoveryDemo() : runPollingGateDemo()
           }
-          className={`${base} text-amber-700 dark:text-amber-300 ${
-            action.scenario === 'polling' ? 'max-md:hidden' : ''
-          }`}
+          className={`${base} text-amber-700 dark:text-amber-300`}
         >
           <Sparkles className="w-3.5 h-3.5" />
           {t(action.labelKey)}
@@ -233,6 +236,7 @@ export function AboutApp() {
   const setActiveInspectorTab = useFederationStore((s) => s.setActiveInspectorTab);
   const setViewMode = usePrefsStore((s) => s.setViewMode);
   const copyEmail = useCopyEmail();
+  const smallScreen = useIsSmallScreen();
 
   const contactLinks = [
     { label: 'GitHub', href: portfolioConfig.links.github, icon: Github },
@@ -367,14 +371,16 @@ export function AboutApp() {
                 <Sparkles className="w-3.5 h-3.5" />
                 {t('about.act.demoRecovery')}
               </button>
-              <button
-                type="button"
-                onClick={runPollingGateDemo}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-indigo-200 dark:border-indigo-500/30 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
-              >
-                <Activity className="w-3.5 h-3.5" />
-                {t('about.act.demoPolling')}
-              </button>
+              {!smallScreen && (
+                <button
+                  type="button"
+                  onClick={runPollingGateDemo}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-indigo-200 dark:border-indigo-500/30 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  {t('about.act.demoPolling')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={openHarnessTab}

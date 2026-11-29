@@ -180,6 +180,7 @@ plus a tint in `getAppIconColor`).
 3. **No global styles in the exposed graph**: `body`/`html` rules live in `standalone.css` (standalone entry only). Anything imported by the exposed module is injected into the **host document** when the remote loads.
 4. **Absolute `dev.assetPrefix`**: without it, the host resolves the remote's chunk URLs against its own origin and dev cross-origin loading breaks.
 5. **Shared semantic CSS variable contract (`--remote-*`)**: all remotes emit the same Tailwind semantic utility classes (`.bg-surface`, `.bg-panel`, `.text-body`, `.text-accent`, …) into the host `<head>`. Each remote scopes its own palette values under `.remote-<id>` / `.dark .remote-<id>` using the **same** `--remote-*` variable names (with a host-blue fallback on `accent`), so loading multiple remotes in any order never overwrites or invalidates another remote's styles.
+   - **Scoped utilities**: each remote's `tailwind.config.js` sets `important: '.remote-<id>'` (selector strategy), so every utility is emitted as `.remote-<id> .x`. Without it the remote's `.hidden` / `.grid-cols-1` / `.flex` land unscoped in the host `<head>` and override the host's responsive variants (`hidden md:flex`, `@md:grid-cols-3`) as soon as the remote loads. Utilities only match descendants of the scope element, so `.remote-<id>` is a `display: contents` wrapper and the styled root div sits inside it (the standalone `App.tsx` wraps its chrome in the same class).
 
 ## Failure Recovery (per-window retry)
 

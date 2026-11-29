@@ -25,6 +25,7 @@ import { computeWindowVisibility } from '../utils/windowGeometry';
 import { useTranslation, translateAppTitle, type TKey } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
 import { HarnessTab } from './inspector/HarnessTab';
+import { useIsSmallScreen } from '../hooks/useIsSmallScreen';
 
 /**
  * Federation Inspector — makes the runtime Module Federation layer visible.
@@ -69,6 +70,8 @@ export function FederationInspectorApp() {
   const openWindow = useWindowStore((s) => s.openWindow);
   const closeWindow = useWindowStore((s) => s.closeWindow);
   const addToast = useToastStore((s) => s.addToast);
+  // The polling demo compares two windows side by side — desktop only.
+  const smallScreen = useIsSmallScreen();
 
   const remoteApps = Object.values(entries).filter((e) => e.isRemote && e.remote);
   const visibilityMap = computeWindowVisibility(windows);
@@ -250,14 +253,16 @@ export function FederationInspectorApp() {
             <ShieldAlert className="w-3.5 h-3.5" />
             {t('inspector.demoRecovery')}
           </button>
-          <button
-            type="button"
-            onClick={runPollingGateDemo}
-            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 dark:text-indigo-300 dark:bg-neutral-900/80 dark:border-indigo-500/30 dark:hover:bg-indigo-500/15 transition-colors"
-          >
-            <Layers className="w-3.5 h-3.5" />
-            {t('inspector.demoPolling')}
-          </button>
+          {!smallScreen && (
+            <button
+              type="button"
+              onClick={runPollingGateDemo}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 dark:text-indigo-300 dark:bg-neutral-900/80 dark:border-indigo-500/30 dark:hover:bg-indigo-500/15 transition-colors"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              {t('inspector.demoPolling')}
+            </button>
+          )}
         </div>
 
         {/* Remotes table */}
