@@ -292,6 +292,13 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
             <input
               ref={inputRef}
               type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={groupedSections.length > 0}
+              aria-controls="command-palette-listbox"
+              aria-activedescendant={
+                safeActiveIndex >= 0 ? `command-palette-option-${safeActiveIndex}` : undefined
+              }
               autoFocus
               value={query}
               onChange={(event) => {
@@ -310,15 +317,30 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* Results List */}
-          <div ref={listRef} className="max-h-80 overflow-y-auto p-2 space-y-2">
+          <div
+            ref={listRef}
+            id="command-palette-listbox"
+            role="listbox"
+            aria-label={t('palette.placeholder')}
+            className="max-h-80 overflow-y-auto p-2 space-y-2"
+          >
             {groupedSections.length === 0 ? (
-              <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+              <div role="presentation" className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
                 {t('palette.empty')}
               </div>
             ) : (
               groupedSections.map((section) => (
-                <div key={section.groupId} className="space-y-0.5">
-                  <p className="px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                <div
+                  key={section.groupId}
+                  role="group"
+                  aria-labelledby={`command-palette-group-${section.groupId}`}
+                  className="space-y-0.5"
+                >
+                  <p
+                    id={`command-palette-group-${section.groupId}`}
+                    role="presentation"
+                    className="px-2.5 py-1 text-2xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                  >
                     {section.title}
                   </p>
                   {section.entries.map(({ item, flatIndex }) => {
@@ -326,7 +348,9 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
                     return (
                       <button
                         key={item.id}
+                        id={`command-palette-option-${flatIndex}`}
                         type="button"
+                        role="option"
                         tabIndex={-1}
                         data-command-index={flatIndex}
                         aria-selected={isActive}
@@ -364,7 +388,7 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           {/* Footer Hints */}
-          <div className="flex items-center justify-between px-4 py-2 border-t border-black/10 dark:border-white/10 bg-white/20 dark:bg-black/20 text-2xs text-gray-500 dark:text-gray-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-t border-black/10 dark:border-white/10 bg-white/20 dark:bg-black/20 text-2xs text-gray-500 dark:text-gray-400">
             <div className="flex items-center gap-3">
               <span className="inline-flex items-center gap-1">
                 <kbd className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">↑↓</kbd>
@@ -377,6 +401,16 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
               <span className="inline-flex items-center gap-1">
                 <kbd className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Esc</kbd>
                 {t('palette.hintClose')}
+              </span>
+            </div>
+            <div className="hidden sm:flex items-center gap-3">
+              <span className="inline-flex items-center gap-1">
+                <kbd className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Alt+W</kbd>
+                {t('palette.hintCloseWin')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <kbd className="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Alt+[/]</kbd>
+                {t('palette.hintCycleWin')}
               </span>
             </div>
           </div>

@@ -50,8 +50,11 @@ function App() {
 
   // BootScreen owns the gate on desktop mode: it holds until the app catalog
   // resolves (it reads the registry status itself), then calls back to reveal
-  // the desktop. Reader mode skips the boot overlay for immediate reading.
-  const [booting, setBooting] = useState(() => !bootQuery.readerView);
+  // the desktop. Reader mode (via ?view=reader or mobile default) skips the
+  // boot overlay for immediate reading.
+  const [booting, setBooting] = useState(
+    () => !bootQuery.readerView && usePrefsStore.getState().viewMode !== 'reader',
+  );
 
   const openedDeepLinkAppsRef = useRef<Set<string>>(new Set());
   const demoLaunchedRef = useRef(false);

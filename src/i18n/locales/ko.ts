@@ -73,9 +73,11 @@ export const ko = {
     backToDesktop: '인터랙티브 데스크톱으로 전환',
     launchRecovery: '장애 격리·복구 데모 실행',
     launchPolling: '폴링 게이트 데모 실행',
+    launchHarness: '하네스 시뮬레이터 열기',
     bannerNote:
-      '빠른 검토를 위한 단일 페이지 뷰입니다. 언제든 인터랙티브 MFE 데스크톱으로 전환해 라이브 데모를 체험할 수 있습니다.',
-    resumeTitle: '이력서',
+      '빠른 검토와 인쇄(PDF)에 맞춘 단일 페이지 뷰입니다. 언제든 인터랙티브 MFE 데스크톱으로 전환해 라이브 데모를 체험할 수 있습니다.',
+    pillarsTitle: '포트폴리오 핵심 아키텍처 구현',
+    resumeTitle: '이력서 및 연락처',
   },
   inspector: {
     title: '페더레이션 인스펙터',
@@ -114,19 +116,60 @@ export const ko = {
     demoRecovery: '장애 복구 1-Click 시연',
     demoPolling: '폴링 게이트 1-Click 시연',
     demoRecoveryToast: '네트워크 장애를 자동 주입했습니다. 우측 창의 다시 시도로 복구해 보세요.',
+    demoRecoveryMobileToast:
+      '네트워크 장애를 자동 주입했습니다. 화면의 다시 시도로 창 단위 복구를 확인하세요.',
     demoPollingToast: 'Compute 위에 Network 창을 겹쳐 배치했습니다. 가시성 폴링 일시정지를 확인하세요.',
+    demoPollingMobileToast:
+      '가려진 원격 앱의 폴링이 자동 중지되었습니다. 분할 화면 비교는 데스크톱 화면에 최적화되어 있습니다.',
     tabRemotes: '원격 앱 & 장애 시연',
     tabHarness: '하네스 & 게이트',
     tabPerf: '성능 & 청크',
     harnessTitle: '기계적 품질 통제 파이프라인',
     harnessSubtitle:
       'AI 에이전트 병렬 개발 환경에서 작성 시점부터 배포 스모크까지 규약을 강제합니다.',
+    harnessStages: {
+      hook: {
+        title: '작성 시점 Hook',
+        desc: '파일 수정 직후 변경된 파일에 즉시 ESLint를 실행해 위반을 조기 차단합니다.',
+      },
+      lint: {
+        title: '커스텀 토큰 ESLint',
+        desc: 'raw 컬러(hex·RGB·HSL)와 Tailwind arbitrary px 사용을 AST 단계에서 error로 차단합니다.',
+      },
+      i18n: {
+        title: 'i18n 타입 미러',
+        desc: 'Resources = typeof ko 타입 미러로 한쪽 로케일 키 누락 시 빌드를 실패시킵니다.',
+      },
+      unit: {
+        title: 'Unit + MSW 계약 테스트',
+        desc: '스토어 불변식, 창 가시성 기하학, 원격 매니페스트 계약을 Vitest + MSW로 검증합니다.',
+      },
+      e2e: {
+        title: 'Playwright E2E',
+        desc: '호스트와 원격 dev 서버를 함께 띄워 장애 격리·복구·폴링 게이트를 실제 브라우저에서 검증합니다.',
+      },
+      smoke: {
+        title: '배포 후 CORS 스모크',
+        desc: 'Vercel 배포 완료 후 실제 URL의 매니페스트 해석, 원격 CORS 헤더, 부팅을 자동 검증합니다.',
+      },
+    },
     simTitle: '커스텀 ESLint 가드레일 시뮬레이터',
     simCaption:
       '실제 local/no-raw-colors 및 local/no-raw-px 규칙과 동일한 판별 로직으로 위반을 진단합니다.',
     simPass: '통과 — 디자인 토큰 규약을 준수합니다.',
     simFail: '차단됨 (ESLint error)',
     simSuggest: '권장 수정',
+    simPresets: {
+      hex: 'Raw hex 컬러',
+      rgb: 'Raw RGB 함수',
+      px: 'Tailwind arbitrary px',
+      valid: '유효한 디자인 토큰',
+    },
+    simSuggestions: {
+      hex: 'Tailwind 팔레트 토큰(예: bg-slate-800, text-indigo-600) 또는 @proto/shared/theme 토큰으로 교체하세요.',
+      func: 'Tailwind 투명도 토큰(예: bg-red-500/15, dark:bg-white/10) 또는 CSS 테마 변수를 사용하세요.',
+      px: '공유 스케일 클래스(text-2xs, text-xs, max-w-56) 또는 rem arbitrary 값(예: w-[6.25rem])을 사용하세요.',
+    },
     perfVitals: '실시간 Web Vitals',
     perfResources: 'Module Federation 리소스 청크',
     perfRefresh: '다시 측정',
@@ -135,6 +178,14 @@ export const ko = {
     perfColSize: '크기',
     perfColDuration: '소요',
     perfColCache: '전송',
+    perfCaptions: {
+      lcp: '최대 콘텐츠 페인트',
+      cls: '누적 레이아웃 이동',
+      domInteractive: '내비게이션 타이밍',
+      loadEvent: '문서 전체 로드',
+    },
+    perfTransferCached: '캐시',
+    perfTransferNetwork: '네트워크',
     explainer:
       '각 원격 앱은 부팅 시 매니페스트에서 읽어 온 URL로 등록됩니다. 장애 주입은 재배포 직후 구버전 청크가 깨진 상황을 재현하며, 실패한 창만 격리되어 다시 시도로 복구됩니다.',
   },
@@ -145,6 +196,8 @@ export const ko = {
     scopeNote:
       '실무에서 설계한 마이크로 프론트엔드 웹 셸 아키텍처를 원본 코드 반출 없이 새로 구현한 포트폴리오입니다.',
     openResume: '이력서 보기',
+    quickTourTitle: '30초 핵심 라이브 체험',
+    quickTourCaption: '스크롤 없이 아래 버튼으로 핵심 아키텍처를 바로 검증할 수 있습니다.',
     metricsTitle: '주요 성과 지표',
     metrics: {
       microApps: '마이크로 앱 온프레미스 통합',
@@ -152,20 +205,27 @@ export const ko = {
       verifyWait: '일평균 로컬 검증 대기 (p50)',
       orgMembers: '조직도 가상 스크롤·페이지네이션',
     },
+    context: {
+      cloud: '실무 연결 · 클라우드 플랫폼',
+      ai: '실무 연결 · AI 에이전트 플랫폼',
+    },
     profileTitle: '소개 및 경력 요약',
     summary:
-      '다중 앱이 결합된 프론트엔드의 모듈 경계 설계와 검증 파이프라인 자동화에 강점이 있습니다. AI 에이전트를 활용한 병렬 개발 환경에서 ADR로 경계를 정의하고, 작업 시점의 하네스(Hook/Lint)부터 CI 게이트까지 자동화해 프로덕션 품질을 통제합니다.',
+      '다중 앱이 결합된 프론트엔드의 모듈 경계 설계와 검증 파이프라인 자동화에 강점이 있습니다. AI 에이전트를 활용한 병렬 개발 환경에서 코드와 타입으로 모듈 경계를 정의하고, 작업 시점의 하네스(Hook/Lint)부터 CI 게이트까지 자동화해 프로덕션 품질을 통제합니다.',
     experience: {
       aiPlatform: {
         title: '자율형 AI 에이전트 플랫폼 (2026.08 ~ 현재 · 다키클라우드 코리아)',
+        role: '역할 · 데스크톱 렌더러 전환, LLM 프록시·HITL 승인 경로, CI·하네스 파이프라인 주도',
         desc: '기존 웹 프론트엔드를 데스크톱 렌더러로 재사용하고 로컬 실행 루프를 분리했습니다. 서버 LLM 프록시·HITL 승인 경로, 디자인-코드 반입 파이프라인을 구축했고, CI·머지 큐 최적화로 일평균 로컬 검증 대기 시간(p50)을 3.5시간에서 0.5시간으로 줄였습니다.',
       },
       cloudPlatform: {
         title: '클라우드 관리 플랫폼 (2025.07 ~ 2026.08 · 다키클라우드 코리아)',
+        role: '역할 · MFE 웹 셸 아키텍처 설계, React Compiler 점진 전환, Vitest·Playwright 테스트 인프라 구축',
         desc: '10개 이상의 독립 마이크로 앱을 단일 웹 셸에 런타임 통합해 2026년 9월 첫 고객사 온프레미스 설치로 이어졌습니다. React Compiler 점진 도입(2,400여 곳 메모이제이션 제거), 166개 통합 테스트와 Playwright E2E 인프라를 구축했습니다.',
       },
       tmax: {
         title: '전사 공통 라이브러리 (2021.04 ~ 2024.11 · 티맥스 ANC)',
+        role: '역할 · 룸 도메인 공통 UI 오너십, 10만+ 구성원 조직도 선택기 성능 개선',
         desc: '다수 B2B·공공 사업이 공유하는 코어 패키지의 룸 도메인 UI 컴포넌트를 담당했고, 10만+ 구성원 조직도 선택기를 서버 페이지네이션과 가상 스크롤 구조로 개선했습니다.',
       },
     },
@@ -185,18 +245,20 @@ export const ko = {
         desc: '창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, localStorage 배치 복원을 Zustand 단일 스토어로 일원화했습니다. 이 창을 화면 가장자리로 드래그해 확인할 수 있습니다.',
       },
       dashboards: {
-        title: '클라우드 리소스 대시보드 및 5초 폴링 게이트',
-        desc: '네트워크·컴퓨트 대시보드가 독립 원격 앱으로 실행되며 모든 상태 쿼리에 5초 폴링이 적용됩니다. 창이 최소화되거나 다른 창에 가려지면 폴링이 자동으로 멈추고, 다시 보이면 재개됩니다.',
+        title: '클라우드 대시보드 · 5초 폴링 게이트 · Cross-MFE 딥링크',
+        desc: '네트워크·컴퓨트 대시보드가 독립 원격 앱으로 실행됩니다. 창 가림·최소화 시 5초 폴링을 자동 중지하며, 컴퓨트 인스턴스 전원 제어(낙관적 업데이트·장애 시 롤백)와 Floating IP/네트워크 클릭 시 네트워크 앱으로 직행하는 Cross-MFE 딥링크를 제공합니다.',
       },
       verification: {
         title: '작업 시점 하네스 및 CI 검증 게이트',
-        desc: 'raw 컬러·px를 차단하는 커스텀 ESLint 룰, ko/en 타입 미러 i18n, Vitest/MSW 통합 테스트, Playwright E2E가 PR마다 GitHub Actions에서 자동 검증됩니다.',
+        desc: 'raw 컬러·px를 차단하는 커스텀 ESLint 룰, ko/en 타입 미러 i18n, Vitest/MSW 통합 테스트, Playwright E2E 및 WCAG 2.1 AA 접근성 게이트가 PR마다 자동 검증됩니다. 인스펙터의 하네스 탭에서 규칙 시뮬레이터를 바로 실행할 수 있습니다.',
       },
     },
     act: {
       inspector: '인스펙터 열기',
+      harnessSim: '하네스 시뮬레이터',
       network: '네트워크 열기',
       compute: '컴퓨트 열기',
+      crossMfe: '컴퓨트 · Cross-MFE 탐색',
       windowSource: 'windowStore 소스',
       lintRules: '커스텀 Lint 룰',
       ci: 'CI 실행 내역',
@@ -204,7 +266,6 @@ export const ko = {
       locale: '언어 전환',
       demoRecovery: '1-Click 장애 복구 시연',
       demoPolling: '1-Click 폴링 게이트 시연',
-      adr: 'ADR 보기',
       simpleView: '일반 웹 모드',
     },
     decisionsTitle: '주요 아키텍처 결정',
@@ -242,6 +303,8 @@ export const ko = {
     hintNav: '이동',
     hintRun: '실행',
     hintClose: '닫기',
+    hintCloseWin: '창 닫기',
+    hintCycleWin: '창 전환',
   },
   desktop: {
     shortcutHint: '⌘K / Ctrl+K 로 빠른 실행',

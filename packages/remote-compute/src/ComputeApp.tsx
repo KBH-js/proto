@@ -127,7 +127,11 @@ function DashboardContent({
       s.host.toLowerCase().includes(normalizedQuery)
     );
   });
-  const selected = servers.find((s) => s.id === selectedId) ?? null;
+  const defaultServer =
+    servers.find((s) => s.status === 'ACTIVE' && s.addresses.some((a) => a.type === 'floating')) ??
+    servers[0] ??
+    null;
+  const selected = (selectedId ? servers.find((s) => s.id === selectedId) : null) ?? defaultServer;
 
   const filterChips: Array<{ id: StatusFilter; label: string }> = [
     { id: 'ALL', label: t('filterAll') },
@@ -292,7 +296,7 @@ function DashboardContent({
             ) : (
               <ServerTable
                 servers={filteredServers}
-                selectedId={selectedId}
+                selectedId={selected?.id ?? null}
                 onSelect={setSelectedId}
                 t={t}
               />

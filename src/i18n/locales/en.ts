@@ -74,9 +74,11 @@ export const en: Resources = {
     backToDesktop: 'Switch to Interactive Desktop',
     launchRecovery: 'Launch Fault Recovery Demo',
     launchPolling: 'Launch Polling Gate Demo',
+    launchHarness: 'Open Harness Simulator',
     bannerNote:
-      'Single-page reader view for quick review. Switch back to the interactive MFE desktop anytime to try live demos.',
-    resumeTitle: 'Resume',
+      'Single-page reader & print-friendly view for quick review. Switch back to the interactive MFE desktop anytime to try live demos.',
+    pillarsTitle: 'Portfolio Architecture Highlights',
+    resumeTitle: 'Resume & Contact',
   },
   inspector: {
     title: 'Federation Inspector',
@@ -115,19 +117,60 @@ export const en: Resources = {
     demoRecovery: '1-Click fault recovery demo',
     demoPolling: '1-Click polling gate demo',
     demoRecoveryToast: 'Injected a Network fault automatically. Click Try Again in the right window to recover.',
+    demoRecoveryMobileToast:
+      'Injected a Network fault automatically. Click Try Again to verify per-window recovery.',
     demoPollingToast: 'Stacked Network over Compute. Watch visibility-gated polling pause automatically.',
+    demoPollingMobileToast:
+      'Hidden remote polling paused automatically. Split-screen comparison is optimized for desktop viewports.',
     tabRemotes: 'Remotes & Chaos',
     tabHarness: 'Harness & Gates',
     tabPerf: 'Performance',
     harnessTitle: 'Automated Quality-Gate Pipeline',
     harnessSubtitle:
       'Enforces architectural boundaries from authoring-time hooks through post-deploy CORS smoke.',
+    harnessStages: {
+      hook: {
+        title: 'Authoring Hook',
+        desc: 'Runs ESLint immediately on every edited file before changes leave the editor.',
+      },
+      lint: {
+        title: 'Custom Token ESLint',
+        desc: 'AST rules blocking inline hex/RGB/HSL literals and px arbitrary Tailwind classes.',
+      },
+      i18n: {
+        title: 'i18n Type Mirror',
+        desc: 'Resources = typeof ko enforces exact key parity at TypeScript compile time.',
+      },
+      unit: {
+        title: 'Unit + MSW Contract Tests',
+        desc: 'Verifies store invariants, visibility geometry, and remote manifest contracts via MSW.',
+      },
+      e2e: {
+        title: 'Playwright E2E',
+        desc: 'Boots host + remote dev servers to verify fault isolation, recovery, and polling gates.',
+      },
+      smoke: {
+        title: 'Post-deploy CORS Smoke',
+        desc: 'Checks live Vercel deployments for manifest resolution, CORS headers, and shell boot.',
+      },
+    },
     simTitle: 'Custom ESLint Guardrail Simulator',
     simCaption:
       'Runs the same checks as local/no-raw-colors and local/no-raw-px to flag token violations live.',
     simPass: 'Pass — adheres to design token rules.',
     simFail: 'Blocked (ESLint error)',
     simSuggest: 'Recommended fix',
+    simPresets: {
+      hex: 'Raw hex color',
+      rgb: 'Raw RGB function',
+      px: 'Tailwind arbitrary px',
+      valid: 'Valid design token',
+    },
+    simSuggestions: {
+      hex: 'Replace with a Tailwind palette token (e.g. bg-slate-800, text-indigo-600) or @proto/shared/theme token.',
+      func: 'Use Tailwind opacity tokens (e.g. bg-red-500/15, dark:bg-white/10) or CSS theme variables.',
+      px: 'Use shared scale classes (text-2xs, text-xs, max-w-56) or a rem arbitrary value like w-[6.25rem].',
+    },
     perfVitals: 'Live Web Vitals',
     perfResources: 'Module Federation Resource Chunks',
     perfRefresh: 'Refresh metrics',
@@ -136,6 +179,14 @@ export const en: Resources = {
     perfColSize: 'Size',
     perfColDuration: 'Duration',
     perfColCache: 'Transfer',
+    perfCaptions: {
+      lcp: 'Largest Contentful Paint',
+      cls: 'Cumulative Layout Shift',
+      domInteractive: 'Navigation timing',
+      loadEvent: 'Full document load',
+    },
+    perfTransferCached: 'cached',
+    perfTransferNetwork: 'network',
     explainer:
       'Each remote is registered at boot from URLs in the manifest. Fault injection reproduces a broken chunk after redeploy; only the affected window fails and recovers on retry.',
   },
@@ -146,6 +197,8 @@ export const en: Resources = {
     scopeNote:
       'A standalone implementation of the micro-frontend web shell architecture designed in production, built without proprietary code.',
     openResume: 'View Resume',
+    quickTourTitle: '30-Second Live Demos',
+    quickTourCaption: 'Verify the core architecture directly without scrolling.',
     metricsTitle: 'Key Impact Metrics',
     metrics: {
       microApps: 'Micro apps integrated on-prem',
@@ -153,20 +206,27 @@ export const en: Resources = {
       verifyWait: 'Daily local verify wait (p50)',
       orgMembers: 'Org picker virtualized members',
     },
+    context: {
+      cloud: 'Production Context · Cloud Platform',
+      ai: 'Production Context · AI Agent Platform',
+    },
     profileTitle: 'Profile & Experience',
     summary:
-      'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define boundaries with ADRs and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',
+      'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define module boundaries in code and types and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',
     experience: {
       aiPlatform: {
         title: 'Autonomous AI Agent Platform (2026.08 - Present · DarkiCloud Korea)',
+        role: 'Role · Desktop renderer reuse, LLM proxy & HITL approval path, CI & harness pipeline lead',
         desc: 'Reused the web frontend as a desktop renderer separated from the local execution loop. Designed the server LLM proxy and unified HITL approval path, built a design-to-code intake pipeline, and cut daily median local verification wait time (p50) from 3.5h to 0.5h via CI and merge-queue optimization.',
       },
       cloudPlatform: {
         title: 'Cloud Management Platform (2025.07 - 2026.08 · DarkiCloud Korea)',
+        role: 'Role · MFE web shell architecture, React Compiler migration, Vitest & Playwright test infrastructure',
         desc: 'Integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Migrated to React Compiler (removing ~2,400 manual memoizations) and built 166 integration tests plus Playwright E2E infrastructure.',
       },
       tmax: {
         title: 'Shared Core Library (2021.04 - 2024.11 · Tmax ANC)',
+        role: 'Role · Room-domain shared UI ownership, 100k+ org picker performance redesign',
         desc: 'Owned room-domain UI components shared across B2B and public-sector projects, and redesigned a 100k+ member org picker with server pagination, in-memory caching, and virtual scrolling.',
       },
     },
@@ -186,18 +246,20 @@ export const en: Resources = {
         desc: 'Focus order, z-index normalization, minimize/maximize, edge snapping, and localStorage layout restoration live in one Zustand store. Drag this window to a screen edge to test snapping.',
       },
       dashboards: {
-        title: 'Cloud resource dashboards with 5s visibility-gated polling',
-        desc: 'Network and Compute dashboards run as independent remotes with a shared 5-second polling gate across all status queries. Polling pauses automatically when a window is minimized or covered by another window, and resumes when visible.',
+        title: 'Cloud dashboards · 5s polling gate · Cross-MFE deep-links',
+        desc: 'Network and Compute run as independent remotes with a shared 5-second visibility-gated polling loop, optimistic Compute power actions (Start/Stop/Reboot with outage rollback), and Cross-MFE deep-links from Compute networks & floating IPs directly into Network.',
       },
       verification: {
         title: 'Authoring-time harnesses and CI verification gates',
-        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, and Playwright E2E run on every PR in GitHub Actions.',
+        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, Playwright E2E, and WCAG 2.1 AA axe gates run on every PR. Try the live rule simulator in the Inspector Harness tab.',
       },
     },
     act: {
       inspector: 'Open Inspector',
+      harnessSim: 'Harness simulator',
       network: 'Open Network',
       compute: 'Open Compute',
+      crossMfe: 'Compute · Cross-MFE',
       windowSource: 'windowStore source',
       lintRules: 'Custom lint rules',
       ci: 'CI runs',
@@ -205,7 +267,6 @@ export const en: Resources = {
       locale: 'Toggle language',
       demoRecovery: '1-Click fault demo',
       demoPolling: '1-Click polling demo',
-      adr: 'Read ADR',
       simpleView: 'Simple view',
     },
     decisionsTitle: 'Key Architectural Decisions',
@@ -243,6 +304,8 @@ export const en: Resources = {
     hintNav: 'Navigate',
     hintRun: 'Run',
     hintClose: 'Close',
+    hintCloseWin: 'Close window',
+    hintCycleWin: 'Cycle windows',
   },
   desktop: {
     shortcutHint: 'Press ⌘K / Ctrl+K to quick launch',

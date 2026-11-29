@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { detectLocale, usePrefsStore } from './prefsStore';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { detectInitialViewMode, detectLocale, usePrefsStore } from './prefsStore';
 
 const withLanguage = (language: string, fn: () => void) => {
   const original = Object.getOwnPropertyDescriptor(Navigator.prototype, 'language');
@@ -47,5 +47,35 @@ describe('viewMode', () => {
 
     usePrefsStore.getState().toggleViewMode();
     expect(usePrefsStore.getState().viewMode).toBe('desktop');
+  });
+});
+
+describe('detectInitialViewMode', () => {
+  const originalWidth = window.innerWidth;
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerWidth', { value: originalWidth, configurable: true });
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('defaults to reader on narrow mobile viewports and desktop on wide viewports', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+    expect(detectInitialViewMode()).toBe('reader');
+
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+    expect(detectInitialViewMode()).toBe('desktop');
+  });
+
+  it('honors explicit query overrides even on narrow viewports', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+
+    window.history.replaceState(null, '', '/?view=desktop');
+    expect(detectInitialViewMode()).toBe('desktop');
+
+    window.history.replaceState(null, '', '/?app=resume');
+    expect(detectInitialViewMode()).toBe('desktop');
+
+    window.history.replaceState(null, '', '/?demo=recovery');
+    expect(detectInitialViewMode()).toBe('desktop');
   });
 });

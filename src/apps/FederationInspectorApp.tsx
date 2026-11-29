@@ -59,11 +59,10 @@ const STATUS_LABEL: Record<RemoteStatus, string> = {
   chaos: 'inspector.stChaos',
 };
 
-type InspectorTab = 'remotes' | 'harness' | 'perf';
-
 export function FederationInspectorApp() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<InspectorTab>('remotes');
+  const activeTab = useFederationStore((s) => s.activeInspectorTab);
+  const setActiveTab = useFederationStore((s) => s.setActiveInspectorTab);
   const entries = useAppRegistry((s) => s.entries);
   const registryStatus = useAppRegistry((s) => s.status);
   const telemetry = useFederationStore((s) => s.remotes);

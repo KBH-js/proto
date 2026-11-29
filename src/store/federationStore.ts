@@ -10,6 +10,9 @@ import { create } from 'zustand';
  */
 export type RemoteStatus = 'registered' | 'loading' | 'loaded' | 'error' | 'chaos';
 
+/** Active tab inside FederationInspectorApp — shared so About/demos can deep-link a tab. */
+export type InspectorTab = 'remotes' | 'harness' | 'perf';
+
 /** Where a remote's entry URL points, derived from the URL itself */
 export type ResolvedFrom = 'dev' | 'prod' | 'chaos';
 
@@ -28,6 +31,8 @@ export interface RemoteTelemetry {
 
 interface FederationState {
   remotes: Record<string, RemoteTelemetry>;
+  activeInspectorTab: InspectorTab;
+  setActiveInspectorTab: (tab: InspectorTab) => void;
   markRegistered: (name: string, entry: string) => void;
   markLoading: (name: string) => void;
   markLoaded: (name: string, ms: number) => void;
@@ -53,6 +58,8 @@ function patch(
 
 export const useFederationStore = create<FederationState>((set) => ({
   remotes: {},
+  activeInspectorTab: 'remotes',
+  setActiveInspectorTab: (tab) => set({ activeInspectorTab: tab }),
   markRegistered: (name, entry) =>
     set((s) =>
       patch(s, name, {

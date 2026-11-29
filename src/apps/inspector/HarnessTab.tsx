@@ -16,75 +16,54 @@ import { useTranslation } from '../../i18n';
 
 interface PipelineStage {
   step: string;
+  key: 'hook' | 'lint' | 'i18n' | 'unit' | 'e2e' | 'smoke';
   icon: LucideIcon;
-  titleEn: string;
-  titleKo: string;
   pathLabel: string;
   href: string;
-  descEn: string;
-  descKo: string;
 }
 
 const PIPELINE_STAGES: PipelineStage[] = [
   {
     step: '01',
+    key: 'hook',
     icon: Terminal,
-    titleEn: 'Authoring Hook',
-    titleKo: '작성 시점 Hook',
     pathLabel: '.claude/hooks/lint-changed.mjs',
     href: `${portfolioConfig.repo}/blob/main/.claude/hooks/lint-changed.mjs`,
-    descEn: 'Runs ESLint immediately on every edited file before changes leave the editor.',
-    descKo: '파일 수정 직후 변경된 파일에 즉시 ESLint를 실행해 위반을 조기 차단합니다.',
   },
   {
     step: '02',
+    key: 'lint',
     icon: ShieldCheck,
-    titleEn: 'Custom Token ESLint',
-    titleKo: '커스텀 토큰 ESLint',
     pathLabel: 'eslint-rules/no-raw-colors.js, no-raw-px.js',
     href: `${portfolioConfig.repo}/tree/main/eslint-rules`,
-    descEn: 'AST rules blocking inline hex/RGB/HSL literals and px arbitrary Tailwind classes.',
-    descKo: 'raw 컬러(hex·RGB·HSL)와 Tailwind arbitrary px 사용을 AST 단계에서 error로 차단합니다.',
   },
   {
     step: '03',
+    key: 'i18n',
     icon: Languages,
-    titleEn: 'i18n Type Mirror',
-    titleKo: 'i18n 타입 미러',
     pathLabel: 'src/i18n/locales/en.ts ↔ ko.ts',
     href: `${portfolioConfig.repo}/blob/main/src/i18n/locales/en.ts`,
-    descEn: 'Resources = typeof ko enforces exact key parity at TypeScript compile time.',
-    descKo: 'Resources = typeof ko 타입 미러로 한쪽 로케일 키 누락 시 빌드를 실패시킵니다.',
   },
   {
     step: '04',
+    key: 'unit',
     icon: FlaskConical,
-    titleEn: 'Unit + MSW Contract Tests',
-    titleKo: 'Unit + MSW 계약 테스트',
     pathLabel: 'vitest.config.ts',
     href: `${portfolioConfig.repo}/blob/main/vitest.config.ts`,
-    descEn: 'Verifies store invariants, visibility geometry, and remote manifest contracts via MSW.',
-    descKo: '스토어 불변식, 창 가시성 기하학, 원격 매니페스트 계약을 Vitest + MSW로 검증합니다.',
   },
   {
     step: '05',
+    key: 'e2e',
     icon: FileCode2,
-    titleEn: 'Playwright E2E',
-    titleKo: 'Playwright E2E',
     pathLabel: 'e2e/',
     href: `${portfolioConfig.repo}/tree/main/e2e`,
-    descEn: 'Boots host + remote dev servers to verify fault isolation, recovery, and polling gates.',
-    descKo: '호스트와 원격 dev 서버를 함께 띄워 장애 격리·복구·폴링 게이트를 실제 브라우저에서 검증합니다.',
   },
   {
     step: '06',
+    key: 'smoke',
     icon: Globe,
-    titleEn: 'Post-deploy CORS Smoke',
-    titleKo: '배포 후 CORS 스모크',
     pathLabel: '.github/workflows/deploy-smoke.yml',
     href: `${portfolioConfig.repo}/blob/main/.github/workflows/deploy-smoke.yml`,
-    descEn: 'Checks live Vercel deployments for manifest resolution, CORS headers, and shell boot.',
-    descKo: 'Vercel 배포 완료 후 실제 URL의 매니페스트 해석, 원격 CORS 헤더, 부팅을 자동 검증합니다.',
   },
 ];
 
@@ -96,8 +75,7 @@ const PX_ARBITRARY_RE = /\[-?\d*\.?\d+px\]/;
 interface LintViolation {
   rule: 'local/no-raw-colors' | 'local/no-raw-px';
   match: string;
-  suggestionEn: string;
-  suggestionKo: string;
+  suggestionKey: 'hex' | 'func' | 'px';
 }
 
 function evaluateSnippet(code: string): LintViolation[] {
@@ -108,10 +86,7 @@ function evaluateSnippet(code: string): LintViolation[] {
     violations.push({
       rule: 'local/no-raw-colors',
       match: hexMatch[0],
-      suggestionEn:
-        'Replace with a Tailwind palette token (e.g. bg-slate-800, text-indigo-600) or @proto/shared/theme token.',
-      suggestionKo:
-        'Tailwind 팔레트 토큰(예: bg-slate-800, text-indigo-600) 또는 @proto/shared/theme 토큰으로 교체하세요.',
+      suggestionKey: 'hex',
     });
   } else {
     const funcMatch = code.match(FUNC_COLOR_RE);
@@ -119,10 +94,7 @@ function evaluateSnippet(code: string): LintViolation[] {
       violations.push({
         rule: 'local/no-raw-colors',
         match: funcMatch[0],
-        suggestionEn:
-          'Use Tailwind opacity tokens (e.g. bg-red-500/15, dark:bg-white/10) or CSS theme variables.',
-        suggestionKo:
-          'Tailwind 투명도 토큰(예: bg-red-500/15, dark:bg-white/10) 또는 CSS 테마 변수를 사용하세요.',
+        suggestionKey: 'func',
       });
     }
   }
@@ -132,10 +104,7 @@ function evaluateSnippet(code: string): LintViolation[] {
     violations.push({
       rule: 'local/no-raw-px',
       match: pxMatch[0],
-      suggestionEn:
-        'Use shared scale classes (text-2xs, text-xs, max-w-56) or a rem arbitrary value like w-[6.25rem].',
-      suggestionKo:
-        '공유 스케일 클래스(text-2xs, text-xs, max-w-56) 또는 rem arbitrary 값(예: w-[6.25rem])을 사용하세요.',
+      suggestionKey: 'px',
     });
   }
 
@@ -143,9 +112,7 @@ function evaluateSnippet(code: string): LintViolation[] {
 }
 
 interface SimulatorPreset {
-  id: string;
-  labelEn: string;
-  labelKo: string;
+  id: 'hex' | 'rgb' | 'px' | 'valid';
   code: string;
 }
 
@@ -154,33 +121,24 @@ interface SimulatorPreset {
 const SIMULATOR_PRESETS: SimulatorPreset[] = [
   {
     id: 'hex',
-    labelEn: 'Raw hex color',
-    labelKo: 'Raw hex 컬러',
     code: ['className="bg-[', '#', '1e293b] text-white"'].join(''),
   },
   {
     id: 'rgb',
-    labelEn: 'Raw RGB function',
-    labelKo: 'Raw RGB 함수',
     code: ['style={{ color: "', 'rgb', '(239, 68, 68)" }}'].join(''),
   },
   {
     id: 'px',
-    labelEn: 'Tailwind arbitrary px',
-    labelKo: 'Tailwind arbitrary px',
     code: ['className="text-[', '13px] px-[', '10px]"'].join(''),
   },
   {
     id: 'valid',
-    labelEn: 'Valid design token',
-    labelKo: '유효한 디자인 토큰',
     code: 'className="text-xs font-semibold text-indigo-600 dark:text-indigo-400"',
   },
 ];
 
 export function HarnessTab() {
-  const { t, locale } = useTranslation();
-  const isKo = locale === 'ko';
+  const { t } = useTranslation();
   const [snippet, setSnippet] = useState<string>(SIMULATOR_PRESETS[0].code);
 
   const violations = evaluateSnippet(snippet);
@@ -215,7 +173,7 @@ export function HarnessTab() {
                       </span>
                       <Icon className="w-3.5 h-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0" />
                       <span className="text-xs font-semibold text-gray-900 dark:text-gray-100 truncate">
-                        {isKo ? stage.titleKo : stage.titleEn}
+                        {t(`inspector.harnessStages.${stage.key}.title`)}
                       </span>
                     </div>
                     <a
@@ -229,7 +187,7 @@ export function HarnessTab() {
                     </a>
                   </div>
                   <p className="mt-1.5 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-                    {isKo ? stage.descKo : stage.descEn}
+                    {t(`inspector.harnessStages.${stage.key}.desc`)}
                   </p>
                 </div>
                 <p
@@ -272,7 +230,7 @@ export function HarnessTab() {
                       : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-white/10 dark:bg-neutral-900 dark:text-gray-300 dark:hover:bg-white/10'
                   }`}
                 >
-                  {isKo ? preset.labelKo : preset.labelEn}
+                  {t(`inspector.simPresets.${preset.id}`)}
                 </button>
               );
             })}
@@ -332,7 +290,7 @@ export function HarnessTab() {
                       <span className="font-semibold text-gray-900 dark:text-gray-100">
                         {t('inspector.simSuggest')}:{' '}
                       </span>
-                      {isKo ? v.suggestionKo : v.suggestionEn}
+                      {t(`inspector.simSuggestions.${v.suggestionKey}`)}
                     </p>
                   </li>
                 ))}

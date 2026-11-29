@@ -161,4 +161,21 @@ describe('demoScenarios', () => {
       expect(freshNetWin?.id).not.toBe(brokenNetId);
     });
   });
+
+  describe('small-screen guard and Inspector tab sync', () => {
+    it('switches Inspector tab back to remotes and avoids split snapping on mobile viewports', () => {
+      Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+      useFederationStore.getState().setActiveInspectorTab('harness');
+
+      runFaultRecoveryDemo();
+
+      expect(useFederationStore.getState().activeInspectorTab).toBe('remotes');
+      const windows = useWindowStore.getState().windows;
+      const inspectorWin = windows.find((w) => w.componentType === 'inspector');
+      const netWin = windows.find((w) => w.componentType === 'network');
+      expect(inspectorWin?.snapZone).toBeUndefined();
+      expect(netWin?.snapZone).toBeUndefined();
+      expect(netWin?.isMaximized).toBe(true);
+    });
+  });
 });

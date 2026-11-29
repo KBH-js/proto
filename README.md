@@ -21,8 +21,8 @@
 - **창 단위 장애 격리 및 복구**: 개별 원격 앱의 로드·런타임 오류를 창별 `ErrorBoundary`로 격리합니다. 장애 복구 시 `registerRemotes(..., { force: true })`로 컨테이너 캐시를 초기화하고, 페이지 새로고침 없이 실패한 창만 다시 로드합니다.
 - **단일 스토어 창 시스템**: 창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, `localStorage` 배치 복원을 Zustand 단일 스토어(`windowStore`)로 일원화했습니다.
 - **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링과 검색/상태 필터·텔레메트리 스파크라인을 적용하고, Compute 인스턴스 전원 제어(`Start`/`Stop`/`Reboot`)의 낙관적 업데이트·롤백, 가시성 게이트(`host:visibility-changed`), Compute ↔ Network 간 Cross-MFE 딥링크 브리지(`host:request-navigate` / `host:navigate-app`)를 포함합니다.
-- **리크루터·파워유저 친화 탐색 (`⌘K` · Simple View · 1-Click 데모 · URL 딥링킹)**: `Cmd/Ctrl+K` Spotlight 커맨드 팔레트 및 전역 창 단축키(`Alt+W`, `Alt+[`/`]`), OS 창 조작 없이 스크롤로 요약·경력·ADR·이력서를 볼 수 있는 일반 웹 모드(`?view=reader`), 특정 앱/데모로 바로 진입하는 URL 쿼리(`?app=resume`, `?demo=recovery`), 1-Click Guided Demo를 제공합니다.
-- **하네스 · 성능 계측 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` / `Performance` 탭에서 실시간 가드레일 시뮬레이션과 MF 청크·Web Vitals 계측을 직접 확인할 수 있습니다. 자세한 내용은 [TESTING.md](./TESTING.md)를 참고하세요.
+- **리크루터·파워유저 친화 탐색 (`⌘K` · Simple View · 1-Click 데모 · URL 딥링킹)**: `Cmd/Ctrl+K` Spotlight 커맨드 팔레트 및 전역 창 단축키(`Alt+W`, `Alt+[`/`]`), OS 창 조작 없이 스크롤·인쇄(PDF)로 요약·경력·이력서를 볼 수 있는 일반 웹 모드(`?view=reader`, 모바일 뷰포트 자동 기본 진입), 특정 앱/데모로 바로 진입하는 URL 쿼리(`?app=resume`, `?demo=recovery`), 1-Click Guided Demo를 제공합니다.
+- **하네스 · 성능 계측 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트(호스트·팔레트·인스펙터·원격 대시보드)가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` / `Performance` 탭에서 실시간 가드레일 시뮬레이션과 `Timing-Allow-Origin` 기반 MF 청크·Web Vitals 계측을 직접 확인할 수 있습니다. 자세한 내용은 [TESTING.md](./TESTING.md)를 참고하세요.
 
 ## Architecture
 
@@ -70,12 +70,12 @@ graph TD
     class ReactLib,GlassLib shared
 ```
 
-### 주요 아키텍처 결정 (ADRs)
+### 주요 아키텍처 결정
 
-- **런타임 등록 + 싱글톤 fail-fast** ([ADR-001](./docs/adr/001-runtime-manifest-federation.md)): 원격 주소를 런타임 매니페스트로 주입해 환경별 배포에 대응하고, React/ReactDOM은 싱글톤(`requiredVersion: '^19.0.0'`)으로 강제해 버전 불일치 시 로드 시점에 즉시 실패하도록 구성했습니다.
-- **React Compiler 대응 (`useState` 재시도 래퍼)** ([ADR-002](./docs/adr/002-react-compiler-retry-wrapper.md)): `React.lazy`는 실패한 프로미스를 캐싱하므로 재시도 시 새 래퍼가 필요합니다. `useMemo`는 React Compiler 캐싱과 충돌해 재계산이 생략될 수 있어 `WindowFrame`의 원격 래퍼를 `useState`로 관리합니다.
-- **2D 가림 비율 기반 가시성 폴링 게이트** ([ADR-003](./docs/adr/003-visibility-gated-polling.md)): 창 최소화·상위 창 85% 이상 가림·백그라운드 탭 상태를 호스트 브리지 이벤트로 발행해 원격 앱 폴링을 자동 제어합니다.
-- **원격 격리 경계와 기계적 검증 가드레일** ([ADR-004](./docs/adr/004-remote-isolation-vs-shared-boundary.md)): 컨벤션을 문서에만 두지 않고 커스텀 ESLint 룰, i18n 타입 미러, PR 단위 Vitest/Playwright CI 게이트로 강제합니다.
+- **런타임 등록 + 싱글톤 fail-fast** ([`src/federation/runtime.ts`](./src/federation/runtime.ts), [`rsbuild.config.ts`](./rsbuild.config.ts)): 원격 주소를 런타임 매니페스트로 주입해 환경별 배포에 대응하고, React/ReactDOM은 싱글톤(`requiredVersion: '^19.0.0'`)으로 강제해 버전 불일치 시 로드 시점에 즉시 실패하도록 구성했습니다.
+- **React Compiler 대응 (`useState` 재시도 래퍼)** ([`src/components/organisms/WindowFrame.tsx`](./src/components/organisms/WindowFrame.tsx)): `React.lazy`는 실패한 프로미스를 캐싱하므로 재시도 시 새 래퍼가 필요합니다. `useMemo`는 React Compiler 캐싱과 충돌해 재계산이 생략될 수 있어 `WindowFrame`의 원격 래퍼를 `useState`로 관리합니다.
+- **2D 가림 비율 기반 가시성 폴링 게이트** ([`src/utils/windowGeometry.ts`](./src/utils/windowGeometry.ts), [`src/federation/hostBridge.ts`](./src/federation/hostBridge.ts)): 창 최소화·상위 창 85% 이상 가림·백그라운드 탭 상태를 호스트 브리지 이벤트로 발행해 원격 앱 폴링을 자동 제어합니다.
+- **원격 격리 경계와 기계적 검증 가드레일** ([`eslint-rules/`](./eslint-rules/), [`src/i18n/locales/en.ts`](./src/i18n/locales/en.ts)): 컨벤션을 문서에만 두지 않고 커스텀 ESLint 룰, i18n 타입 미러, PR 단위 Vitest/Playwright CI 게이트로 강제합니다.
 
 ## Getting Started
 
