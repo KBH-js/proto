@@ -8,6 +8,7 @@ import { initializeAppRegistry, useAppRegistry } from './registry/appRegistry';
 import { useWindowStore } from './store/windowStore';
 import { usePrefsStore } from './store/prefsStore';
 import { runFaultRecoveryDemo, runPollingGateDemo } from './federation/demoScenarios';
+import { isSmallScreen } from './utils/device';
 
 const RESIZE_DEBOUNCE_MS = 150;
 const WINDOWS_STORAGE_KEY = 'proto-desktop:windows';
@@ -37,8 +38,11 @@ function parseBootQuery(search: string): BootQuery {
   }
 
   const demoParam = params.get('demo')?.trim().toLowerCase();
+  // The polling demo needs a side-by-side layout, so small screens ignore it.
   const demo =
-    demoParam === 'recovery' || demoParam === 'polling' ? demoParam : null;
+    demoParam === 'recovery' || (demoParam === 'polling' && !isSmallScreen())
+      ? demoParam
+      : null;
 
   return { readerView, requestedApps, demo };
 }

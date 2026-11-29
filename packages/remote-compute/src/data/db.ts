@@ -230,7 +230,7 @@ export function listServers(): Promise<Server[]> {
 }
 
 /**
- * Execute a server lifecycle power action (`start` | `stop` | `reboot`).
+ * Execute a server lifecycle power action (`start` | `stop`).
  * Respects configured latency and rejects 503 when an outage is armed
  * before mutating any state. Rejects 404 if unknown, 409 if locked.
  */
@@ -250,15 +250,7 @@ export async function performServerAction(
   const updated: Server =
     action === 'stop'
       ? { ...current, status: 'SHUTOFF', powerState: 'SHUTDOWN', taskState: null }
-      : action === 'start'
-        ? { ...current, status: 'ACTIVE', powerState: 'RUNNING', taskState: null }
-        : {
-            ...current,
-            status: 'ACTIVE',
-            powerState: 'RUNNING',
-            taskState: null,
-            launchedAt: new Date().toISOString(),
-          };
+      : { ...current, status: 'ACTIVE', powerState: 'RUNNING', taskState: null };
   servers[idx] = updated;
   return cloneServer(updated);
 }

@@ -77,14 +77,16 @@ export function runFaultRecoveryDemo(): void {
  * 1-Click Polling Gate Demo:
  * Minimizes other windows, heals any chaos/error remotes first, switches
  * Inspector to the Remotes tab, then stacks Network over Compute.
- * On desktop viewports, snaps Compute + Network on the left and Inspector on
- * the right so `Compute: Paused (occluded)` and `Network: 5s poll` appear side
- * by side. On small screens (<768px), keeps maximized stacking without split snap.
+ * Snaps Compute + Network on the left and Inspector on the right so
+ * `Compute: Paused (occluded)` and `Network: 5s poll` appear side by side.
+ * Desktop only: on small screens (<768px) every window opens maximized, so the
+ * comparison cannot be shown and the demo is a no-op (its launchers are hidden).
  */
 export function runPollingGateDemo(): void {
+  if (isSmallScreen()) return;
+
   const entries = useAppRegistry.getState().entries;
   const remotes = useFederationStore.getState().remotes;
-  const smallScreen = isSmallScreen();
 
   useFederationStore.getState().setActiveInspectorTab('remotes');
 
@@ -112,40 +114,26 @@ export function runPollingGateDemo(): void {
   minimizeAll();
 
   openWindow('compute', entries['compute']?.defaultConfig.title ?? 'Compute');
-  if (!smallScreen) {
-    const computeWin = useWindowStore
-      .getState()
-      .windows.find((w) => w.componentType === 'compute');
-    if (computeWin) {
-      snapWindow(computeWin.id, 'left');
-    }
-  }
+  const computeWin = useWindowStore
+    .getState()
+    .windows.find((w) => w.componentType === 'compute');
+  if (computeWin) snapWindow(computeWin.id, 'left');
 
   openWindow('network', entries['network']?.defaultConfig.title ?? 'Network');
-  if (!smallScreen) {
-    const networkWin = useWindowStore
-      .getState()
-      .windows.find((w) => w.componentType === 'network');
-    if (networkWin) {
-      snapWindow(networkWin.id, 'left');
-    }
-  }
+  const networkWin = useWindowStore
+    .getState()
+    .windows.find((w) => w.componentType === 'network');
+  if (networkWin) snapWindow(networkWin.id, 'left');
 
   openWindow('inspector', entries['inspector']?.defaultConfig.title ?? 'Inspector');
-  if (!smallScreen) {
-    const inspectorWin = useWindowStore
-      .getState()
-      .windows.find((w) => w.componentType === 'inspector');
-    if (inspectorWin) {
-      snapWindow(inspectorWin.id, 'right');
-    }
-  }
+  const inspectorWin = useWindowStore
+    .getState()
+    .windows.find((w) => w.componentType === 'inspector');
+  if (inspectorWin) snapWindow(inspectorWin.id, 'right');
 
   useToastStore.getState().addToast({
     type: 'info',
-    message: translateNow(
-      smallScreen ? 'inspector.demoPollingMobileToast' : 'inspector.demoPollingToast',
-    ),
+    message: translateNow('inspector.demoPollingToast'),
     duration: 6000,
   });
 }

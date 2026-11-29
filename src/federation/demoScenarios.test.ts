@@ -163,6 +163,15 @@ describe('demoScenarios', () => {
   });
 
   describe('small-screen guard and Inspector tab sync', () => {
+    it('skips the polling gate demo on mobile viewports (no side-by-side layout)', () => {
+      Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
+
+      runPollingGateDemo();
+
+      expect(useWindowStore.getState().windows).toHaveLength(0);
+      expect(useToastStore.getState().toasts).toHaveLength(0);
+    });
+
     it('switches Inspector tab back to remotes and avoids split snapping on mobile viewports', () => {
       Object.defineProperty(window, 'innerWidth', { value: 390, configurable: true });
       useFederationStore.getState().setActiveInspectorTab('harness');

@@ -83,14 +83,6 @@ describe('db mutations (performServerAction)', () => {
     expect(after.activeServers).toBe(before.activeServers + 1);
   });
 
-  it('reboots an ACTIVE server and keeps valid ISO launchedAt', async () => {
-    const updated = await db.performServerAction('srv-0001', 'reboot');
-    expect(updated.status).toBe('ACTIVE');
-    expect(updated.powerState).toBe('RUNNING');
-    expect(updated.taskState).toBeNull();
-    expect(Number.isNaN(Date.parse(updated.launchedAt))).toBe(false);
-  });
-
   it('rejects with 404 when server does not exist', async () => {
     await expect(db.performServerAction('srv-missing', 'stop')).rejects.toMatchObject({
       status: 404,

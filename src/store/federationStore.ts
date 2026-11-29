@@ -11,7 +11,7 @@ import { create } from 'zustand';
 export type RemoteStatus = 'registered' | 'loading' | 'loaded' | 'error' | 'chaos';
 
 /** Active tab inside FederationInspectorApp — shared so About/demos can deep-link a tab. */
-export type InspectorTab = 'remotes' | 'harness' | 'perf';
+export type InspectorTab = 'remotes' | 'harness';
 
 /** Where a remote's entry URL points, derived from the URL itself */
 export type ResolvedFrom = 'dev' | 'prod' | 'chaos';

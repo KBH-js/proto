@@ -34,7 +34,7 @@ export const handlers = [
   http.post('*/api/compute/servers/:id/action', async ({ params, request }) => {
     const body = (await request.json().catch(() => ({}))) as { action?: ServerAction };
     const { action } = body;
-    if (action !== 'start' && action !== 'stop' && action !== 'reboot') {
+    if (action !== 'start' && action !== 'stop') {
       return HttpResponse.json({ error: 'Invalid server action' }, { status: 400 });
     }
     return ok(() => db.performServerAction(String(params.id), action));

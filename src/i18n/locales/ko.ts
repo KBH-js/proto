@@ -73,7 +73,7 @@ export const ko = {
     backToDesktop: '인터랙티브 데스크톱으로 전환',
     launchRecovery: '장애 격리·복구 데모 실행',
     launchPolling: '폴링 게이트 데모 실행',
-    launchHarness: '하네스 시뮬레이터 열기',
+    launchHarness: '하네스 파이프라인 열기',
     bannerNote:
       '빠른 검토와 인쇄(PDF)에 맞춘 단일 페이지 뷰입니다. 언제든 인터랙티브 MFE 데스크톱으로 전환해 라이브 데모를 체험할 수 있습니다.',
     pillarsTitle: '포트폴리오 핵심 아키텍처 구현',
@@ -119,11 +119,8 @@ export const ko = {
     demoRecoveryMobileToast:
       '네트워크 장애를 자동 주입했습니다. 화면의 다시 시도로 창 단위 복구를 확인하세요.',
     demoPollingToast: 'Compute 위에 Network 창을 겹쳐 배치했습니다. 가시성 폴링 일시정지를 확인하세요.',
-    demoPollingMobileToast:
-      '가려진 원격 앱의 폴링이 자동 중지되었습니다. 분할 화면 비교는 데스크톱 화면에 최적화되어 있습니다.',
     tabRemotes: '원격 앱 & 장애 시연',
     tabHarness: '하네스 & 게이트',
-    tabPerf: '성능 & 청크',
     harnessTitle: '기계적 품질 통제 파이프라인',
     harnessSubtitle:
       'AI 에이전트 병렬 개발 환경에서 작성 시점부터 배포 스모크까지 규약을 강제합니다.',
@@ -153,45 +150,11 @@ export const ko = {
         desc: 'Vercel 배포 완료 후 실제 URL의 매니페스트 해석, 원격 CORS 헤더, 부팅을 자동 검증합니다.',
       },
     },
-    simTitle: '커스텀 ESLint 가드레일 시뮬레이터',
-    simCaption:
-      '실제 local/no-raw-colors 및 local/no-raw-px 규칙과 동일한 판별 로직으로 위반을 진단합니다.',
-    simPass: '통과 — 디자인 토큰 규약을 준수합니다.',
-    simFail: '차단됨 (ESLint error)',
-    simSuggest: '권장 수정',
-    simPresets: {
-      hex: 'Raw hex 컬러',
-      rgb: 'Raw RGB 함수',
-      px: 'Tailwind arbitrary px',
-      valid: '유효한 디자인 토큰',
-    },
-    simSuggestions: {
-      hex: 'Tailwind 팔레트 토큰(예: bg-slate-800, text-indigo-600) 또는 @proto/shared/theme 토큰으로 교체하세요.',
-      func: 'Tailwind 투명도 토큰(예: bg-red-500/15, dark:bg-white/10) 또는 CSS 테마 변수를 사용하세요.',
-      px: '공유 스케일 클래스(text-2xs, text-xs, max-w-56) 또는 rem arbitrary 값(예: w-[6.25rem])을 사용하세요.',
-    },
-    perfVitals: '실시간 Web Vitals',
-    perfResources: 'Module Federation 리소스 청크',
-    perfRefresh: '다시 측정',
-    perfEmpty: '아직 로드된 원격 청크가 없습니다. Network 또는 Compute 앱을 열어 확인하세요.',
-    perfColResource: '리소스',
-    perfColSize: '크기',
-    perfColDuration: '소요',
-    perfColCache: '전송',
-    perfCaptions: {
-      lcp: '최대 콘텐츠 페인트',
-      cls: '누적 레이아웃 이동',
-      domInteractive: '내비게이션 타이밍',
-      loadEvent: '문서 전체 로드',
-    },
-    perfTransferCached: '캐시',
-    perfTransferNetwork: '네트워크',
     explainer:
       '각 원격 앱은 부팅 시 매니페스트에서 읽어 온 URL로 등록됩니다. 장애 주입은 재배포 직후 구버전 청크가 깨진 상황을 재현하며, 실패한 창만 격리되어 다시 시도로 복구됩니다.',
   },
   about: {
     role: 'Frontend Engineer · 5년 차',
-    hiringStatus: '시니어 FE · 플랫폼 아키텍처 포지션 오픈',
     sendEmail: '이메일 보내기',
     scopeNote:
       '실무에서 설계한 마이크로 프론트엔드 웹 셸 아키텍처를 원본 코드 반출 없이 새로 구현한 포트폴리오입니다.',
@@ -250,12 +213,12 @@ export const ko = {
       },
       verification: {
         title: '작업 시점 하네스 및 CI 검증 게이트',
-        desc: 'raw 컬러·px를 차단하는 커스텀 ESLint 룰, ko/en 타입 미러 i18n, Vitest/MSW 통합 테스트, Playwright E2E 및 WCAG 2.1 AA 접근성 게이트가 PR마다 자동 검증됩니다. 인스펙터의 하네스 탭에서 규칙 시뮬레이터를 바로 실행할 수 있습니다.',
+        desc: 'raw 컬러·px를 차단하는 커스텀 ESLint 룰, ko/en 타입 미러 i18n, Vitest/MSW 통합 테스트, Playwright E2E 및 WCAG 2.1 AA 접근성 게이트가 PR마다 자동 검증됩니다. 인스펙터의 하네스 탭에서 단계별 구성을 확인할 수 있습니다.',
       },
     },
     act: {
       inspector: '인스펙터 열기',
-      harnessSim: '하네스 시뮬레이터',
+      harness: '하네스 파이프라인',
       network: '네트워크 열기',
       compute: '컴퓨트 열기',
       crossMfe: '컴퓨트 · Cross-MFE 탐색',

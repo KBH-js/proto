@@ -122,18 +122,9 @@ export function ReaderLayout() {
         <header className="sticky top-0 z-20 print:static border-b border-gray-200 dark:border-white/10 print:border-gray-300 bg-white/90 dark:bg-neutral-900/90 print:bg-white backdrop-blur-md">
           <div className="max-w-4xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white print:text-black">
-                  {portfolioConfig.owner.name}
-                </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"
-                    aria-hidden="true"
-                  />
-                  {t('about.hiringStatus')}
-                </span>
-              </div>
+              <h1 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white print:text-black">
+                {portfolioConfig.owner.name}
+              </h1>
               <p className="text-xs text-gray-600 dark:text-gray-300 print:text-gray-700 mt-0.5">
                 {t('about.role')}
               </p>
@@ -194,7 +185,7 @@ export function ReaderLayout() {
               <button
                 type="button"
                 onClick={() => void handleLaunchPolling()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
               >
                 <Activity className="w-3.5 h-3.5" />
                 {t('reader.launchPolling')}

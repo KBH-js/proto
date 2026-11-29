@@ -23,6 +23,7 @@ import { useCopyEmail } from '../../hooks/useCopyEmail';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../../federation/demoScenarios';
 import { portfolioConfig } from '../../config/portfolio.config';
 import { TASKBAR_Z_INDEX } from '../../types/window.types';
+import { isSmallScreen } from '../../utils/device';
 import { getAppIcon } from '../shared/appIcons';
 
 export interface CommandPaletteProps {
@@ -120,7 +121,7 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
       };
     });
 
-    const demoItems: CommandItem[] = [
+    const allDemoItems: CommandItem[] = [
       {
         id: 'demo:recovery',
         group: 'demos',
@@ -138,6 +139,10 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
         run: () => runPollingGateDemo(),
       },
     ];
+    // The polling demo compares two windows side by side — desktop only.
+    const demoItems = isSmallScreen()
+      ? allDemoItems.filter((item) => item.id !== 'demo:polling')
+      : allDemoItems;
 
     const prefItems: CommandItem[] = [
       {
