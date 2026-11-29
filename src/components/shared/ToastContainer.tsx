@@ -4,7 +4,7 @@ import { usePrefsStore } from '../../store/prefsStore';
 import { useTranslation } from '../../i18n';
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   // Left accent edge only — the body is theme-reactive liquid glass.
   const typeAccent = {
@@ -44,7 +44,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
           {toast.message}
         </p>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-mono">
-          {new Date(toast.timestamp).toLocaleTimeString()}
+          {new Date(toast.timestamp).toLocaleTimeString(locale === 'ko' ? 'ko-KR' : 'en-US')}
         </p>
       </div>
       <button

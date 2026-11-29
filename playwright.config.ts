@@ -8,6 +8,11 @@ const CI = !!process.env.CI;
  * is true, so a dev host + both remote dev servers exercises the full runtime
  * federation path without touching the production manifest.
  */
+// E2E_HOST_PORT runs the host on another port so a worktree can test its own
+// code while another checkout's `pnpm dev` already holds :5173 (reuse would
+// silently test THAT checkout's code). Remotes keep their fixed ports.
+const HOST_PORT = Number(process.env.E2E_HOST_PORT) || 5173;
+
 export default defineConfig({
   testDir: 'e2e',
   // e2e/deploy is the post-deploy smoke suite — it targets a live Vercel URL
@@ -19,7 +24,7 @@ export default defineConfig({
   workers: CI ? 1 : undefined,
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${HOST_PORT}`,
     trace: 'on-first-retry',
   },
   projects: [
@@ -44,8 +49,8 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'pnpm dev',
-      url: 'http://localhost:5173',
+      command: HOST_PORT === 5173 ? 'pnpm dev' : `pnpm dev --port ${HOST_PORT}`,
+      url: `http://localhost:${HOST_PORT}`,
       reuseExistingServer: !CI,
       timeout: 120_000,
     },

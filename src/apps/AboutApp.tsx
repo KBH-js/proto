@@ -23,7 +23,7 @@ import { useFederationStore, type InspectorTab } from '../store/federationStore'
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../federation/demoScenarios';
 import { useIsSmallScreen } from '../hooks/useIsSmallScreen';
 import { useCopyEmail } from '../hooks/useCopyEmail';
-import { useTranslation, type TFunction } from '../i18n';
+import { useTranslation, type TFunction, type TKey } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
 import {
   DECISION_KEYS,
@@ -34,10 +34,10 @@ import {
 import { Tooltip } from '../components/atoms/Tooltip';
 
 type DemoAction =
-  | { kind: 'inspector'; tab?: InspectorTab; labelKey?: string }
-  | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: string }
-  | { kind: 'open'; app: string; title: string; labelKey: string }
-  | { kind: 'link'; href: string; labelKey: string };
+  | { kind: 'inspector'; tab?: InspectorTab; labelKey?: TKey }
+  | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: TKey }
+  | { kind: 'open'; app: string; title: string; labelKey: TKey }
+  | { kind: 'link'; href: string; labelKey: TKey };
 
 interface DemoItem {
   key: 'federation' | 'recovery' | 'windowing' | 'dashboards' | 'verification';

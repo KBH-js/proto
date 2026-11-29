@@ -128,7 +128,7 @@ export function ResumeApp() {
       {/* PDF viewer — browser-native rendering */}
       <iframe
         src={pdfUrl}
-        title="Resume PDF"
+        title={t('resume.frameTitle')}
         className="flex-1 w-full border-0"
       />
     </div>

@@ -20,7 +20,7 @@ const ko = {
   simulateOutage: '장애 주입',
   outageArmed: '장애 주입됨',
   demoData: '데모 시드 데이터',
-  pollActive: '5s 폴링',
+  pollActive: '5초 폴링',
   pollPausedOccluded: '폴링 중지 (가려짐)',
   pollPausedMinimized: '폴링 중지 (최소화)',
   pollPausedBackground: '폴링 중지 (백그라운드)',
@@ -68,9 +68,8 @@ const ko = {
   retry: '다시 시도',
   empty: '항목 없음',
   // cross-mfe deep-link
-  openedFromCompute: 'Compute에서 이동됨: {{query}}',
+  openedFromCompute: '컴퓨트에서 이동됨: {{query}}',
   dismissBanner: '닫기',
-  // search & filter
 };
 
 // ko is the source shape; its value types widen to `string` (no `as const`),
@@ -131,7 +130,8 @@ const en: Dict = {
   dismissBanner: 'Dismiss',
 };
 
-const dictionaries: Record<Locale, Dict> = { ko, en };
+// Exported for the host locale-integrity suite (src/i18n/locales.test.ts).
+export const dictionaries: Record<Locale, Dict> = { ko, en };
 
 const LOCALE_EVENT = 'host:locale-changed';
 

@@ -3,7 +3,7 @@ import { LiquidGlass } from '@proto/shared/glass';
 import { useWindowStore } from '../../store/windowStore';
 import { useAppRegistry } from '../../registry/appRegistry';
 import { usePrefsStore } from '../../store/prefsStore';
-import { useTranslation } from '../../i18n';
+import { useTranslation, localeSwitch } from '../../i18n';
 import { TASKBAR_HEIGHT, TASKBAR_Z_INDEX } from '../../types/window.types';
 import { TaskbarItem } from '../molecules/TaskbarItem';
 import { StartMenu } from './StartMenu';
@@ -24,6 +24,7 @@ export function Taskbar() {
 
   const theme = usePrefsStore((state) => state.theme);
   const locale = usePrefsStore((state) => state.locale);
+  const switchLocale = localeSwitch(locale);
   const toggleTheme = usePrefsStore((state) => state.toggleTheme);
   const toggleLocale = usePrefsStore((state) => state.toggleLocale);
   const setViewMode = usePrefsStore((state) => state.setViewMode);
@@ -129,14 +130,16 @@ export function Taskbar() {
             <BookOpen className="w-4 h-4" />
           </button>
         </Tooltip>
-        <Tooltip label={locale === 'ko' ? t('taskbar.toEnglish') : t('taskbar.toKorean')}>
+        <Tooltip label={switchLocale.label}>
           <button
             onClick={toggleLocale}
-            aria-label={locale === 'ko' ? t('taskbar.toEnglish') : t('taskbar.toKorean')}
+            lang={switchLocale.target}
+            aria-label={switchLocale.label}
+            data-testid="locale-toggle"
             className="flex items-center gap-1 h-8 px-2 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
           >
             <Languages className="w-4 h-4" />
-            <span className="text-xs font-semibold uppercase">{locale}</span>
+            <span className="text-xs font-semibold">{switchLocale.short}</span>
           </button>
         </Tooltip>
         <Tooltip label={theme === 'dark' ? t('taskbar.toLight') : t('taskbar.toDark')}>

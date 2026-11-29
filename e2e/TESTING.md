@@ -32,6 +32,7 @@ pnpm test:watch  # watch mode
 | `src/store/prefsStore.test.ts` | unit | browser-language locale detection (`detectLocale`) |
 | `src/registry/appRegistry.test.ts` | unit (mocked catalog) | remote-catalog merge into seeded locals, StrictMode in-flight join, dev-HMR re-init after store reset, degrade-on-failure without retry |
 | `src/i18n/josa.test.ts` | unit | Korean particle resolution (을/를·이/가) by final consonant (`resolveJosa`) |
+| `src/i18n/locales.test.ts` | unit | locale VALUE integrity for host + both remote dicts: no Hangul in `en`, no untranslated ko=en copies, matching `{{placeholders}}`; language toggle advertises the target locale in its own language (`localeSwitch`) |
 | `src/federation/catalog.test.ts` | integration (MSW) | manifest happy path + every validation/error branch, dev vs prod entry resolution |
 | `src/federation/demoScenarios.test.ts` | unit | 1-click guided demo scenarios (fault recovery left/right snap + polling gate stacked occlusion) |
 | `src/federation/manifestFile.test.ts` | integration (MSW) | the real shipped `public/remotes.manifest.json` passes the production validator — no schema drift |
@@ -44,6 +45,7 @@ pnpm test:watch  # watch mode
 | `packages/remote-compute/src/data/computeApi.test.ts` | integration (MSW) | same REST/facade contract as remote-network, against `/api/compute/*` |
 | `eslint-rules/no-raw-colors.test.js` | RuleTester | raw hex/`rgb()`/`hsl()` literals error; token sources stay clean |
 | `eslint-rules/no-raw-px.test.js` | RuleTester | Tailwind arbitrary px errors; rem values and scale tokens pass |
+| `eslint-rules/no-untranslated-ui.test.js` | RuleTester | literal `aria-label`/`title`/`placeholder`/`alt`, Hangul JSX text, and locale-less `toLocale*String()` error |
 
 Notes:
 - `windowStore.test.ts` mocks `registry/appRegistry` and `utils/device` so the
@@ -63,7 +65,9 @@ Topology: the config's `webServer` array boots the **host in dev mode**
 `resolveEntryUrl()` only picks the localhost `devEntryUrl`s when
 `import.meta.env.DEV` is true, so this exercises the real runtime-federation
 path with no manifest swapping. Locally, already-running dev servers are
-reused.
+reused — including another checkout's, which then tests THAT code. From a
+worktree while the main checkout's `pnpm dev` holds :5173, run
+`E2E_HOST_PORT=5273 pnpm test:e2e` so the host is booted from this tree.
 
 Specs (`e2e/*.spec.ts`):
 - `boot` — first-run opens About by default, 5 desktop icons, federation tray strip, zero console errors
@@ -134,7 +138,11 @@ story-level, not page-level.
 `.github/workflows/ci.yml` runs on every PR and push to `main`:
 **verify** (lint → typecheck → vitest → host build → all-remote builds) and
 **e2e** (Playwright, report uploaded on failure).
-The typecheck/build steps double as the i18n gate — `en.ts` is a type-mirror
-of `ko.ts`, so a missing locale key fails `tsc -b`.
+The i18n gate is layered — each layer catches what the previous can't:
+`tsc -b` fails on a key missing from one locale (`en.ts` type-mirrors `ko.ts`)
+and on a `t()` key that doesn't exist (`TKey` = every leaf path of `ko`);
+`local/no-untranslated-ui` fails on UI text that bypasses the dictionaries;
+`src/i18n/locales.test.ts` checks what the strings *contain* (the type mirror
+only sees shape); `e2e/prefs.spec.ts` asserts the toggle's label and badge.
 `.github/workflows/deploy-smoke.yml` adds the post-deploy smoke above on top
 of every Vercel deployment.
