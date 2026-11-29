@@ -13,29 +13,7 @@ export const IMPACT_METRICS = [
 
 export const EXPERIENCE_KEYS = ['aiPlatform', 'cloudPlatform', 'tmax'] as const;
 
-export type EvidenceContext = 'cloud' | 'ai';
-
-export interface DecisionItem {
-  key: 'boundary' | 'compiler' | 'harness';
-  context: EvidenceContext;
-}
-
-export const DECISION_ITEMS: readonly DecisionItem[] = [
-  { key: 'boundary', context: 'cloud' },
-  { key: 'compiler', context: 'cloud' },
-  { key: 'harness', context: 'ai' },
-] as const;
-
-export const DEMO_CONTEXT: Record<
-  'federation' | 'recovery' | 'windowing' | 'dashboards' | 'verification',
-  EvidenceContext
-> = {
-  federation: 'cloud',
-  recovery: 'cloud',
-  windowing: 'cloud',
-  dashboards: 'cloud',
-  verification: 'ai',
-};
+export const DECISION_KEYS = ['boundary', 'compiler'] as const;
 
 export const STACK_GROUPS: {
   key: 'core' | 'libraries' | 'architecture' | 'testing' | 'ai';
