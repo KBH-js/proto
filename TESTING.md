@@ -88,7 +88,7 @@ desktop; the first-run spec deliberately skips the windows seed.
 ## Deploy smoke (post-deploy gate)
 
 ```bash
-SMOKE_URL=https://proto-six-iota.vercel.app pnpm test:smoke   # run by hand against any deployment
+SMOKE_URL=https://kbh-desktop.vercel.app pnpm test:smoke   # run by hand against any deployment
 ```
 
 `.github/workflows/deploy-smoke.yml` fires on every successful Vercel

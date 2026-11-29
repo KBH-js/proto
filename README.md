@@ -5,7 +5,7 @@
 실무에서 설계한 마이크로 프론트엔드 웹 셸 아키텍처를 원본 코드 반출 없이 새로 구현한 인터랙티브 포트폴리오입니다.
 단일 브라우저 창 안에서 다중 창 UI를 제공하고, 독립 배포된 원격 앱을 런타임 매니페스트로 동적 통합·격리합니다.
 
-**Live Demo:** [proto-six-iota.vercel.app](https://proto-six-iota.vercel.app/)
+**Live Demo:** [kbh-desktop.vercel.app](https://kbh-desktop.vercel.app/)
 
 ## Preview
 
