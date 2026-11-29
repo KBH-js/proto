@@ -27,12 +27,11 @@ export const en: Resources = {
     copyFailed: 'Failed to copy.',
     toDark: 'Switch to dark mode',
     toLight: 'Switch to light mode',
-    toEnglish: 'Switch to English',
-    toKorean: 'Switch to Korean',
+    switchToLocale: 'Switch to English',
+    localeShort: 'EN',
     federationStrip: 'Module Federation · {{count}} remotes',
     openInspector: 'Open Federation Inspector',
     readerMode: 'Simple web view',
-    desktopMode: 'Desktop view',
   },
   window: {
     close: 'Close window',
@@ -64,6 +63,7 @@ export const en: Resources = {
   },
   resume: {
     filename: 'Resume.pdf',
+    frameTitle: 'Resume PDF',
     openNewTab: 'Open in new tab',
     download: 'Download',
     mobileNotice:
@@ -178,12 +178,12 @@ export const en: Resources = {
       'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define module boundaries in code and types and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',
     experience: {
       aiPlatform: {
-        title: 'Autonomous AI Agent Platform (2026.08 - Present · DarkiCloud Korea)',
+        title: 'Autonomous AI Agent Platform (2026.08 - Present · ThakiCloud Korea)',
         role: 'Role · Desktop renderer reuse, LLM proxy & HITL approval path, CI & harness pipeline lead',
         desc: 'Reused the web frontend as a desktop renderer separated from the local execution loop. Designed the server LLM proxy and unified HITL approval path, built a design-to-code intake pipeline, and cut daily median local verification wait time (p50) from 3.5h to 0.5h via CI and merge-queue optimization.',
       },
       cloudPlatform: {
-        title: 'Cloud Management Platform (2025.07 - 2026.08 · DarkiCloud Korea)',
+        title: 'Cloud Management Platform (2025.07 - 2026.08 · ThakiCloud Korea)',
         role: 'Role · MFE web shell architecture, React Compiler migration, Vitest & Playwright test infrastructure',
         desc: 'Integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Migrated to React Compiler (removing ~2,400 manual memoizations) and built 166 integration tests plus Playwright E2E infrastructure.',
       },
@@ -227,7 +227,6 @@ export const en: Resources = {
       lintRules: 'Custom lint rules',
       ci: 'CI runs',
       theme: 'Toggle theme',
-      locale: 'Toggle language',
       demoRecovery: '1-Click fault demo',
       demoPolling: '1-Click polling demo',
       simpleView: 'Simple view',
@@ -257,6 +256,7 @@ export const en: Resources = {
     },
   },
   palette: {
+    dialogLabel: 'Command palette',
     placeholder: 'Open an app, run a demo, switch theme…',
     empty: 'No matching commands.',
     groupApps: 'Apps',

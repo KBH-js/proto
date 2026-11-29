@@ -17,7 +17,7 @@ import { usePrefsStore } from '../../store/prefsStore';
 import { useFederationStore } from '../../store/federationStore';
 import { useWindowStore } from '../../store/windowStore';
 import { initializeAppRegistry } from '../../registry/appRegistry';
-import { useTranslation, type TFunction } from '../../i18n';
+import { useTranslation, localeSwitch, type TFunction } from '../../i18n';
 import { useCopyEmail } from '../../hooks/useCopyEmail';
 import { portfolioConfig } from '../../config/portfolio.config';
 import {
@@ -139,11 +139,13 @@ export function ReaderLayout() {
               <button
                 type="button"
                 onClick={toggleLocale}
-                aria-label={locale === 'ko' ? t('taskbar.toEnglish') : t('taskbar.toKorean')}
+                lang={localeSwitch(locale).target}
+                aria-label={localeSwitch(locale).label}
+                title={localeSwitch(locale).label}
                 className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
               >
                 <Languages className="w-3.5 h-3.5" />
-                <span className="uppercase">{locale}</span>
+                <span>{localeSwitch(locale).short}</span>
               </button>
 
               <button

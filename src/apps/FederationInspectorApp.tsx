@@ -22,7 +22,7 @@ import {
   runPollingGateDemo,
 } from '../federation/demoScenarios';
 import { computeWindowVisibility } from '../utils/windowGeometry';
-import { useTranslation, translateAppTitle } from '../i18n';
+import { useTranslation, translateAppTitle, type TKey } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
 import { HarnessTab } from './inspector/HarnessTab';
 
@@ -49,7 +49,7 @@ const STATUS_STYLE: Record<RemoteStatus, string> = {
   chaos: 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
 };
 
-const STATUS_LABEL: Record<RemoteStatus, string> = {
+const STATUS_LABEL: Record<RemoteStatus, TKey> = {
   registered: 'inspector.stRegistered',
   loading: 'inspector.stLoading',
   loaded: 'inspector.stLoaded',

@@ -26,12 +26,14 @@ export const ko = {
     copyFailed: '복사에 실패했습니다.',
     toDark: '다크 모드로 전환',
     toLight: '라이트 모드로 전환',
-    toEnglish: 'English로 전환',
-    toKorean: '한국어로 전환',
+    // Written in ITS OWN locale and shown while the OTHER locale is active
+    // ("한국어로 전환" appears in the English UI), so a reader who can't read
+    // the current language can still find their own. See `localeSwitch()`.
+    switchToLocale: '한국어로 전환',
+    localeShort: 'KO',
     federationStrip: 'Module Federation · remote {{count}}개',
     openInspector: '페더레이션 인스펙터 열기',
     readerMode: '일반 웹 보기',
-    desktopMode: '데스크톱 보기',
   },
   window: {
     close: '창 닫기',
@@ -63,6 +65,7 @@ export const ko = {
   },
   resume: {
     filename: 'Resume.pdf',
+    frameTitle: '이력서 PDF',
     openNewTab: '새 탭에서 열기',
     download: '다운로드',
     mobileNotice:
@@ -99,7 +102,7 @@ export const ko = {
     stError: '오류',
     stChaos: '장애 주입됨',
     pollClosed: '창 닫힘',
-    pollActive: '5s 폴링',
+    pollActive: '5초 폴링',
     pollOccluded: '일시정지 (가려짐)',
     pollMinimized: '일시정지 (최소화)',
     pollBackground: '일시정지 (백그라운드)',
@@ -115,10 +118,10 @@ export const ko = {
     savedPollsCaption: '가시성 게이트로 절약된 5초 폴링 틱',
     demoRecovery: '장애 복구 1-Click 시연',
     demoPolling: '폴링 게이트 1-Click 시연',
-    demoRecoveryToast: '네트워크 장애를 자동 주입했습니다. 우측 창의 다시 시도로 복구해 보세요.',
+    demoRecoveryToast: '네트워크 앱에 장애를 자동 주입했습니다. 우측 창의 다시 시도로 복구해 보세요.',
     demoRecoveryMobileToast:
-      '네트워크 장애를 자동 주입했습니다. 화면의 다시 시도로 창 단위 복구를 확인하세요.',
-    demoPollingToast: 'Compute 위에 Network 창을 겹쳐 배치했습니다. 가시성 폴링 일시정지를 확인하세요.',
+      '네트워크 앱에 장애를 자동 주입했습니다. 화면의 다시 시도로 창 단위 복구를 확인하세요.',
+    demoPollingToast: '컴퓨트 위에 네트워크 창을 겹쳐 배치했습니다. 가시성 폴링 일시정지를 확인하세요.',
     tabRemotes: '원격 앱 & 장애 시연',
     tabHarness: '하네스 & 게이트',
     harnessTitle: '기계적 품질 통제 파이프라인',
@@ -189,7 +192,7 @@ export const ko = {
       tmax: {
         title: '전사 공통 라이브러리 (2021.04 ~ 2024.11 · 티맥스 ANC)',
         role: '역할 · 룸 도메인 공통 UI 오너십, 10만+ 구성원 조직도 선택기 성능 개선',
-        desc: '다수 B2B·공공 사업이 공유하는 코어 패키지의 룸 도메인 UI 컴포넌트를 담당했고, 10만+ 구성원 조직도 선택기를 서버 페이지네이션과 가상 스크롤 구조로 개선했습니다.',
+        desc: '다수 B2B·공공 사업이 공유하는 코어 패키지의 룸 도메인 UI 컴포넌트를 담당했고, 10만+ 구성원 조직도 선택기를 서버 페이지네이션, 인메모리 캐싱, 가상 스크롤 구조로 개선했습니다.',
       },
     },
     demosTitle: '주요 아키텍처와 라이브 데모',
@@ -226,7 +229,6 @@ export const ko = {
       lintRules: '커스텀 Lint 룰',
       ci: 'CI 실행 내역',
       theme: '테마 전환',
-      locale: '언어 전환',
       demoRecovery: '1-Click 장애 복구 시연',
       demoPolling: '1-Click 폴링 게이트 시연',
       simpleView: '일반 웹 모드',
@@ -256,6 +258,7 @@ export const ko = {
     },
   },
   palette: {
+    dialogLabel: '명령 팔레트',
     placeholder: '앱 열기, 데모 실행, 테마 전환…',
     empty: '일치하는 명령이 없습니다.',
     groupApps: '앱',

@@ -63,7 +63,9 @@ pnpm test:e2e                          # Playwright E2E (dev 서버 3개 자동 
 ## 하드 가드레일 (lint/타입이 기계적으로 차단)
 
 - **raw 컬러·px 금지**: `eslint-rules/no-raw-colors.js`(`local/no-raw-colors`)가 `.ts/.tsx`의 raw hex/rgb/hsl을 error로 차단. 색은 토큰 소스(`theme.js`, CSS 변수)·Tailwind 토큰 클래스에서만. 예외: `src/store/toastStore.ts`(콘솔 `%c` 아트, config 오버라이드). `eslint-rules/no-raw-px.js`(`local/no-raw-px`)는 Tailwind arbitrary px(`text-[10px]`, `w-[52px]`)를 차단 — 사이즈는 공유 스케일 토큰(`text-2xs`/`text-3xs` 포함, `theme.js` fontSize가 호스트 tailwind.config에 연결됨) 또는 rem arbitrary 값으로만. 런타임 픽셀 연산(창 지오메트리)은 대상 아님.
-- **i18n 키는 ko/en 양쪽 필수** — `src/i18n/locales/ko.ts`가 소스, `en.ts`는 ko의 타입 미러(`Resources = typeof ko`). 한쪽에만 키를 추가하면 `tsc -b`(= `pnpm build`)가 실패한다.
+- **i18n 키는 ko/en 양쪽 필수** — `src/i18n/locales/ko.ts`가 소스, `en.ts`는 ko의 타입 미러(`Resources = typeof ko`). 한쪽에만 키를 추가하면 `tsc -b`(= `pnpm build`)가 실패한다. `t()`는 `TKey`(ko의 leaf 경로 union)만 받으므로 없는 키도 컴파일 에러.
+- **UI 문구는 사전 경유 필수** — `local/no-untranslated-ui`가 JSX의 literal `aria-label`/`title`/`placeholder`/`alt`, 한글 JSX 텍스트, locale 인자 없는 `toLocale*String()`을 error로 차단. 값 자체(en에 한글 혼입, 번역 누락, placeholder 불일치)는 `src/i18n/locales.test.ts`가 host + remote 사전 전부 검사.
+- **언어 토글은 전환 대상 언어를 표기** — 한국어 UI에선 `EN` 배지 + "Switch to English", 영어 UI에선 `KO` + "한국어로 전환". 반드시 `localeSwitch(locale)`(`src/i18n`)를 쓴다.
 
 ## 워크플로 규약
 

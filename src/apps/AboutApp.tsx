@@ -26,7 +26,7 @@ import { usePrefsStore } from '../store/prefsStore';
 import { useFederationStore, type InspectorTab } from '../store/federationStore';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../federation/demoScenarios';
 import { useCopyEmail } from '../hooks/useCopyEmail';
-import { useTranslation, type TFunction } from '../i18n';
+import { useTranslation, localeSwitch, type TFunction, type TKey } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
 import {
   DECISION_ITEMS,
@@ -39,12 +39,12 @@ import {
 import { Tooltip } from '../components/atoms/Tooltip';
 
 type DemoAction =
-  | { kind: 'inspector'; tab?: InspectorTab; labelKey?: string }
+  | { kind: 'inspector'; tab?: InspectorTab; labelKey?: TKey }
   | { kind: 'theme' }
   | { kind: 'locale' }
-  | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: string }
-  | { kind: 'open'; app: string; title: string; labelKey: string }
-  | { kind: 'link'; href: string; labelKey: string };
+  | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: TKey }
+  | { kind: 'open'; app: string; title: string; labelKey: TKey }
+  | { kind: 'link'; href: string; labelKey: TKey };
 
 interface DemoItem {
   key: 'federation' | 'recovery' | 'windowing' | 'dashboards' | 'verification';
@@ -123,6 +123,7 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
   const setActiveInspectorTab = useFederationStore((s) => s.setActiveInspectorTab);
   const toggleTheme = usePrefsStore((s) => s.toggleTheme);
   const toggleLocale = usePrefsStore((s) => s.toggleLocale);
+  const locale = usePrefsStore((s) => s.locale);
 
   const base =
     'lg-text inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium hover:brightness-110 transition-[filter]';
@@ -166,10 +167,11 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
           variant="button"
           as="button"
           onClick={toggleLocale}
+          lang={localeSwitch(locale).target}
           className={`${base} text-sky-700 dark:text-sky-300`}
         >
           <Languages className="w-3.5 h-3.5" />
-          {t('about.act.locale')}
+          {localeSwitch(locale).label}
         </LiquidGlass>
       );
     case 'demo':

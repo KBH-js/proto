@@ -20,7 +20,7 @@ const ko = {
   simulateOutage: '장애 주입',
   outageArmed: '장애 주입됨',
   demoData: '데모 시드 데이터',
-  pollActive: '5s 폴링',
+  pollActive: '5초 폴링',
   pollPausedOccluded: '폴링 중지 (가려짐)',
   pollPausedMinimized: '폴링 중지 (최소화)',
   pollPausedBackground: '폴링 중지 (백그라운드)',
@@ -79,7 +79,6 @@ const ko = {
   errorBody: '컴퓨트 컨트롤 플레인에 연결할 수 없습니다. 장애 주입을 해제하고 다시 시도하세요.',
   retry: '다시 시도',
   empty: '항목 없음',
-  // search & filter
   // power actions
   actionStart: '시작',
   actionStop: '중지',
@@ -160,7 +159,8 @@ const en: Dict = {
   dismissBanner: 'Dismiss',
 };
 
-const dictionaries: Record<Locale, Dict> = { ko, en };
+// Exported for the host locale-integrity suite (src/i18n/locales.test.ts).
+export const dictionaries: Record<Locale, Dict> = { ko, en };
 
 const LOCALE_EVENT = 'host:locale-changed';
 

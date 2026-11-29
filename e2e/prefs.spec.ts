@@ -19,10 +19,17 @@ test('locale toggle switches shell strings between English and Korean', async ({
 
   await expect(page.locator('[data-app-icon="network"]')).toContainText('Network');
 
-  await page.getByRole('button', { name: 'Switch to Korean' }).click();
+  // The control advertises the TARGET locale, labelled in that language:
+  // the English UI offers "한국어로 전환" with a "KO" badge…
+  const toggle = page.getByTestId('locale-toggle');
+  await expect(toggle).toHaveAccessibleName('한국어로 전환');
+  await expect(toggle).toHaveText('KO');
+  await toggle.click();
 
   await expect(page.locator('[data-app-icon="network"]')).toContainText('네트워크');
-  // Toggle back from the Korean-labelled button
-  await page.getByRole('button', { name: 'English로 전환' }).click();
+  // …and the Korean UI offers "Switch to English" with an "EN" badge.
+  await expect(toggle).toHaveAccessibleName('Switch to English');
+  await expect(toggle).toHaveText('EN');
+  await toggle.click();
   await expect(page.locator('[data-app-icon="network"]')).toContainText('Network');
 });

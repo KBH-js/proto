@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useAppRegistry } from '../../registry/appRegistry';
 import { usePrefsStore } from '../../store/prefsStore';
-import { useTranslation, translateAppTitle } from '../../i18n';
+import { useTranslation, translateAppTitle, localeSwitch } from '../../i18n';
 import { useAppLauncher } from '../../hooks/useAppLauncher';
 import { useCopyEmail } from '../../hooks/useCopyEmail';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../../federation/demoScenarios';
@@ -156,8 +156,8 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
       {
         id: 'pref:locale',
         group: 'prefs',
-        label: locale === 'ko' ? t('taskbar.toEnglish') : t('taskbar.toKorean'),
-        keywords: 'language locale korean english i18n',
+        label: localeSwitch(locale).label,
+        keywords: 'language locale korean english i18n 언어 한국어 영어',
         icon: <Languages className="w-4 h-4" />,
         run: toggleLocale,
       },
@@ -288,7 +288,7 @@ function CommandPaletteDialog({ onClose }: { onClose: () => void }) {
           variant="menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Command Palette"
+          aria-label={t('palette.dialogLabel')}
           className="w-full max-w-lg flex flex-col overflow-hidden shadow-2xl"
         >
           {/* Search Input */}
