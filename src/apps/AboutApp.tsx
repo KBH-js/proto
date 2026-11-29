@@ -1,14 +1,11 @@
 import {
   Boxes,
   ShieldCheck,
-  Languages,
   Activity,
   Github,
   Linkedin,
   Mail,
   Copy,
-  Sun,
-  Moon,
   ArrowUpRight,
   AppWindow,
   Cloud,
@@ -17,7 +14,6 @@ import {
   Play,
   BookOpen,
   Sparkles,
-  Server,
   type LucideIcon,
 } from 'lucide-react';
 import { LiquidGlass } from '@proto/shared/glass';
@@ -30,19 +26,15 @@ import { useCopyEmail } from '../hooks/useCopyEmail';
 import { useTranslation, type TFunction } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
 import {
-  DECISION_ITEMS,
-  DEMO_CONTEXT,
+  DECISION_KEYS,
   EXPERIENCE_KEYS,
   IMPACT_METRICS,
   STACK_GROUPS,
-  type EvidenceContext,
 } from '../config/portfolioData';
 import { Tooltip } from '../components/atoms/Tooltip';
 
 type DemoAction =
   | { kind: 'inspector'; tab?: InspectorTab; labelKey?: string }
-  | { kind: 'theme' }
-  | { kind: 'locale' }
   | { kind: 'demo'; scenario: 'recovery' | 'polling'; labelKey: string }
   | { kind: 'open'; app: string; title: string; labelKey: string }
   | { kind: 'link'; href: string; labelKey: string };
@@ -98,32 +90,13 @@ const DEMOS: DemoItem[] = [
         href: `${portfolioConfig.repo}/tree/main/eslint-rules`,
         labelKey: 'about.act.lintRules',
       },
-      { kind: 'locale' },
-      { kind: 'theme' },
     ],
   },
 ];
 
-function ContextBadge({ context, t }: { context: EvidenceContext; t: TFunction }) {
-  const tone =
-    context === 'ai'
-      ? 'bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300 border-violet-500/20 dark:border-violet-400/25'
-      : 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/20 dark:border-sky-400/25';
-
-  return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-3xs font-medium border flex-shrink-0 ${tone}`}
-    >
-      {t(`about.context.${context}`)}
-    </span>
-  );
-}
-
 function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
   const openWindow = useWindowStore((s) => s.openWindow);
   const setActiveInspectorTab = useFederationStore((s) => s.setActiveInspectorTab);
-  const toggleTheme = usePrefsStore((s) => s.toggleTheme);
-  const toggleLocale = usePrefsStore((s) => s.toggleLocale);
   const smallScreen = useIsSmallScreen();
 
   // The polling demo compares two windows side by side — desktop only.
@@ -150,31 +123,6 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
             <Activity className="w-3.5 h-3.5" />
           )}
           {t(action.labelKey ?? 'about.act.inspector')}
-        </LiquidGlass>
-      );
-    case 'theme':
-      return (
-        <LiquidGlass
-          variant="button"
-          as="button"
-          onClick={toggleTheme}
-          className={`${base} text-gray-700 dark:text-gray-200`}
-        >
-          <Sun className="w-3.5 h-3.5 dark:hidden" />
-          <Moon className="w-3.5 h-3.5 hidden dark:inline" />
-          {t('about.act.theme')}
-        </LiquidGlass>
-      );
-    case 'locale':
-      return (
-        <LiquidGlass
-          variant="button"
-          as="button"
-          onClick={toggleLocale}
-          className={`${base} text-sky-700 dark:text-sky-300`}
-        >
-          <Languages className="w-3.5 h-3.5" />
-          {t('about.act.locale')}
         </LiquidGlass>
       );
     case 'demo':
@@ -231,20 +179,13 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export function AboutApp() {
   const { t } = useTranslation();
   const openWindow = useWindowStore((s) => s.openWindow);
-  const setActiveInspectorTab = useFederationStore((s) => s.setActiveInspectorTab);
   const setViewMode = usePrefsStore((s) => s.setViewMode);
   const copyEmail = useCopyEmail();
-  const smallScreen = useIsSmallScreen();
 
   const contactLinks = [
     { label: 'GitHub', href: portfolioConfig.links.github, icon: Github },
     { label: 'LinkedIn', href: portfolioConfig.links.linkedin, icon: Linkedin },
   ];
-
-  const openHarnessTab = () => {
-    setActiveInspectorTab('harness');
-    openWindow('inspector', 'Inspector');
-  };
 
   return (
     <div className="flex flex-col h-full bg-white/80 dark:bg-neutral-900/75 text-gray-800 dark:text-gray-100 overflow-auto">
@@ -347,57 +288,6 @@ export function AboutApp() {
             </div>
           </section>
 
-          {/* Above-the-Fold 30-Second Live Demo Strip */}
-          <section
-            aria-label={t('about.quickTourTitle')}
-            className="rounded-xl border border-indigo-200/80 dark:border-indigo-500/25 bg-indigo-50/60 dark:bg-indigo-950/25 p-3.5 space-y-2.5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-1">
-              <h2 className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
-                {t('about.quickTourTitle')}
-              </h2>
-              <span className="text-2xs text-gray-600 dark:text-gray-300">
-                {t('about.quickTourCaption')}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={runFaultRecoveryDemo}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-red-200 dark:border-red-500/30 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-500/15 transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {t('about.act.demoRecovery')}
-              </button>
-              {!smallScreen && (
-                <button
-                  type="button"
-                  onClick={runPollingGateDemo}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-indigo-200 dark:border-indigo-500/30 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
-                >
-                  <Activity className="w-3.5 h-3.5" />
-                  {t('about.act.demoPolling')}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={openHarnessTab}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-violet-200 dark:border-violet-500/30 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/15 transition-colors"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                {t('about.act.harness')}
-              </button>
-              <button
-                type="button"
-                onClick={() => openWindow('compute', 'Compute')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-emerald-200 dark:border-emerald-500/30 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 transition-colors"
-              >
-                <Server className="w-3.5 h-3.5" />
-                {t('about.act.crossMfe')}
-              </button>
-            </div>
-          </section>
-
           {/* Profile & Experience Summary */}
           <section>
             <SectionTitle>{t('about.profileTitle')}</SectionTitle>
@@ -424,9 +314,6 @@ export function AboutApp() {
           {/* Architecture & Live Demos */}
           <section>
             <SectionTitle>{t('about.demosTitle')}</SectionTitle>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 -mt-1.5">
-              {t('about.demosCaption')}
-            </p>
             <ul className="space-y-2.5">
               {DEMOS.map((item) => {
                 const Icon = item.icon;
@@ -447,7 +334,6 @@ export function AboutApp() {
                           <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
                             {t(`about.demo.${item.key}.title`)}
                           </h3>
-                          <ContextBadge context={DEMO_CONTEXT[item.key]} t={t} />
                         </div>
                         <p className="text-xs text-gray-600 dark:text-gray-300 mt-1.5 leading-relaxed">
                           {t(`about.demo.${item.key}.desc`)}
@@ -469,13 +355,12 @@ export function AboutApp() {
           <section>
             <SectionTitle>{t('about.decisionsTitle')}</SectionTitle>
             <div className="space-y-2.5">
-              {DECISION_ITEMS.map(({ key, context }) => (
+              {DECISION_KEYS.map((key) => (
                 <LiquidGlass variant="card" key={key} radius={12} className="p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
                       {t(`about.decision.${key}.title`)}
                     </h3>
-                    <ContextBadge context={context} t={t} />
                   </div>
                   <p className="text-xs text-gray-600 dark:text-gray-300 mt-1.5 leading-relaxed">
                     {t(`about.decision.${key}.desc`)}

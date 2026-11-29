@@ -160,8 +160,6 @@ export const en: Resources = {
     scopeNote:
       'A standalone implementation of the micro-frontend web shell architecture designed in production, built without proprietary code.',
     openResume: 'View Resume',
-    quickTourTitle: '30-Second Live Demos',
-    quickTourCaption: 'Verify the core architecture directly without scrolling.',
     metricsTitle: 'Key Impact Metrics',
     metrics: {
       microApps: 'Micro apps integrated on-prem',
@@ -169,32 +167,27 @@ export const en: Resources = {
       verifyWait: 'Daily local verify wait (p50)',
       orgMembers: 'Org picker virtualized members',
     },
-    context: {
-      cloud: 'Production Context · Cloud Platform',
-      ai: 'Production Context · AI Agent Platform',
-    },
     profileTitle: 'Profile & Experience',
     summary:
       'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define module boundaries in code and types and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',
     experience: {
       aiPlatform: {
         title: 'Autonomous AI Agent Platform (2026.08 - Present · DarkiCloud Korea)',
-        role: 'Role · Desktop renderer reuse, LLM proxy & HITL approval path, CI & harness pipeline lead',
-        desc: 'Reused the web frontend as a desktop renderer separated from the local execution loop. Designed the server LLM proxy and unified HITL approval path, built a design-to-code intake pipeline, and cut daily median local verification wait time (p50) from 3.5h to 0.5h via CI and merge-queue optimization.',
+        role: 'Desktop renderer reuse, LLM proxy & HITL approval path, CI & harness pipeline lead',
+        desc: 'Reused the web frontend as a desktop renderer separated from the local execution loop. Designed the server LLM proxy and unified HITL approval path, built a design-to-code intake pipeline, and reconnected ~100 dormant verification gates to CI, then optimized the merge queue to cut daily median local verification wait time (p50) from 3.5h to 0.5h.',
       },
       cloudPlatform: {
         title: 'Cloud Management Platform (2025.07 - 2026.08 · DarkiCloud Korea)',
-        role: 'Role · MFE web shell architecture, React Compiler migration, Vitest & Playwright test infrastructure',
-        desc: 'Integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Migrated to React Compiler (removing ~2,400 manual memoizations) and built 166 integration tests plus Playwright E2E infrastructure.',
+        role: 'MFE web shell architecture, React Compiler migration, Vitest & Playwright test infrastructure',
+        desc: 'Validated feasibility with a 2-week PoC and a self-authored PRD, then integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Built 166 Vitest/MSW integration test files plus Playwright E2E infrastructure, and added tag-scoped queries to the internal Swagger MCP, cutting agent API context by up to 95%.',
       },
       tmax: {
         title: 'Shared Core Library (2021.04 - 2024.11 · Tmax ANC)',
-        role: 'Role · Room-domain shared UI ownership, 100k+ org picker performance redesign',
+        role: 'Room-domain shared UI ownership, 100k+ org picker performance redesign',
         desc: 'Owned room-domain UI components shared across B2B and public-sector projects, and redesigned a 100k+ member org picker with server pagination, in-memory caching, and virtual scrolling.',
       },
     },
     demosTitle: 'Architecture & Live Demos',
-    demosCaption: 'Working features inside this web desktop. Launch each demo directly from the actions below.',
     demo: {
       federation: {
         title: 'Runtime manifest injection and independent deploys',
@@ -209,12 +202,12 @@ export const en: Resources = {
         desc: 'Focus order, z-index normalization, minimize/maximize, edge snapping, and localStorage layout restoration live in one Zustand store. Drag this window to a screen edge to test snapping.',
       },
       dashboards: {
-        title: 'Cloud dashboards · 5s polling gate · Cross-MFE deep-links',
-        desc: 'Network and Compute run as independent remotes with a shared 5-second visibility-gated polling loop, optimistic Compute power actions (Start/Stop with outage rollback), and Cross-MFE deep-links from Compute networks & floating IPs directly into Network.',
+        title: 'Visibility-gated polling across windows',
+        desc: 'Network and Compute run as independent remotes whose 5-second polling pauses automatically when a window is minimized or covered by another window. They also feature optimistic Compute power actions (Start/Stop with outage rollback), and Cross-MFE deep-links from Compute networks & floating IPs directly into Network.',
       },
       verification: {
         title: 'Authoring-time harnesses and CI verification gates',
-        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, Playwright E2E, and WCAG 2.1 AA axe gates run on every PR. The Inspector Harness tab walks through each stage.',
+        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, Playwright E2E, and WCAG 2.1 AA axe gates run on every PR. Prose guidelines drift under parallel AI-agent development, so conventions are enforced mechanically. The Inspector Harness tab walks through each stage.',
       },
     },
     act: {
@@ -226,8 +219,6 @@ export const en: Resources = {
       windowSource: 'windowStore source',
       lintRules: 'Custom lint rules',
       ci: 'CI runs',
-      theme: 'Toggle theme',
-      locale: 'Toggle language',
       demoRecovery: '1-Click fault demo',
       demoPolling: '1-Click polling demo',
       simpleView: 'Simple view',
@@ -235,16 +226,12 @@ export const en: Resources = {
     decisionsTitle: 'Key Architectural Decisions',
     decision: {
       boundary: {
-        title: 'Runtime registration with singleton fail-fast boundaries',
-        desc: 'Injecting remote URLs at runtime removes host rebuilds when targets differ across on-premise and SaaS environments. Shared packages such as React are enforced as singletons that fail fast on version mismatch.',
+        title: 'Enforced shared singletons with fail-fast',
+        desc: 'When independently deployed apps each bundle React or state libraries, instances split and hooks or context break silently. Shared packages are enforced as singletons with requiredVersion aligned to the host, so a version mismatch fails at load time instead of mid-runtime.',
       },
       compiler: {
         title: 'React Compiler migration and lint-error promotion',
         desc: 'While removing ~2,400 manual memoizations across 10+ packages, react-hook-form watch() clashed with compiler caching and froze updates. Switching to useWatch() and promoting the rule to a lint error prevented regressions; the remote retry wrapper here similarly lives in useState rather than useMemo (WindowFrame).',
-      },
-      harness: {
-        title: 'Quality control through harnesses and CI gates',
-        desc: 'In parallel AI-assisted development, prose guidelines alone drift quickly. Authoring-time hooks, custom lint rules, strict type mirrors, and PR E2E gates enforce conventions mechanically.',
       },
     },
     stackTitle: 'Tech Stack',

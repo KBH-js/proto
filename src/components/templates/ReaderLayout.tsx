@@ -17,16 +17,14 @@ import { usePrefsStore } from '../../store/prefsStore';
 import { useFederationStore } from '../../store/federationStore';
 import { useWindowStore } from '../../store/windowStore';
 import { initializeAppRegistry } from '../../registry/appRegistry';
-import { useTranslation, type TFunction } from '../../i18n';
+import { useTranslation } from '../../i18n';
 import { useCopyEmail } from '../../hooks/useCopyEmail';
 import { portfolioConfig } from '../../config/portfolio.config';
 import {
-  DECISION_ITEMS,
-  DEMO_CONTEXT,
+  DECISION_KEYS,
   EXPERIENCE_KEYS,
   IMPACT_METRICS,
   STACK_GROUPS,
-  type EvidenceContext,
 } from '../../config/portfolioData';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../../federation/demoScenarios';
 import { useIsSmallScreen } from '../../hooks/useIsSmallScreen';
@@ -52,21 +50,6 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
     <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 print:text-gray-600 mb-3">
       {children}
     </h2>
-  );
-}
-
-function ContextBadge({ context, t }: { context: EvidenceContext; t: TFunction }) {
-  const tone =
-    context === 'ai'
-      ? 'bg-violet-500/10 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300 border-violet-500/20 dark:border-violet-400/25'
-      : 'bg-sky-500/10 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 border-sky-500/20 dark:border-sky-400/25';
-
-  return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-3xs font-medium border flex-shrink-0 ${tone}`}
-    >
-      {t(`about.context.${context}`)}
-    </span>
   );
 }
 
@@ -265,7 +248,6 @@ export function ReaderLayout() {
                     <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 print:text-black">
                       {t(`about.demo.${key}.title`)}
                     </h3>
-                    <ContextBadge context={DEMO_CONTEXT[key]} t={t} />
                   </div>
                   <p className="text-xs text-gray-600 dark:text-gray-300 print:text-gray-800 mt-1.5 leading-relaxed">
                     {t(`about.demo.${key}.desc`)}
@@ -279,7 +261,7 @@ export function ReaderLayout() {
           <section>
             <SectionHeading>{t('about.decisionsTitle')}</SectionHeading>
             <div className="space-y-3">
-              {DECISION_ITEMS.map(({ key, context }) => (
+              {DECISION_KEYS.map((key) => (
                 <article
                   key={key}
                   className="break-inside-avoid rounded-xl border border-gray-200 dark:border-white/10 print:border-gray-300 bg-white dark:bg-neutral-900 print:bg-white p-4"
@@ -288,7 +270,6 @@ export function ReaderLayout() {
                     <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100 print:text-black">
                       {t(`about.decision.${key}.title`)}
                     </h3>
-                    <ContextBadge context={context} t={t} />
                   </div>
                   <p className="text-xs text-gray-600 dark:text-gray-300 print:text-gray-800 mt-1.5 leading-relaxed">
                     {t(`about.decision.${key}.desc`)}
