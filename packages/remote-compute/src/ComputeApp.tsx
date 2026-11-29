@@ -115,9 +115,13 @@ function DashboardContent({
           : t('pollPausedOutage');
 
   return (
-    // @container: layout responds to the app's own width — required because the
-    // shell window resizes independently of the viewport; also correct standalone.
-    <div className="remote-compute @container flex h-full w-full flex-col overflow-hidden bg-surface font-sans text-body">
+    // `.remote-compute` is the style scope (tokens + Tailwind `important` selector). It is
+    // `display: contents`, and utilities only match its descendants, so the
+    // styled root is the div below.
+    <div className="remote-compute">
+    {/* @container: layout responds to the app's own width — required because the
+        shell window resizes independently of the viewport; also correct standalone. */}
+    <div className="@container flex h-full w-full flex-col overflow-hidden bg-surface font-sans text-body">
       {/* Toolbar */}
       <header className="flex items-center justify-between gap-3 border-b border-line bg-panel px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -220,6 +224,7 @@ function DashboardContent({
       <div className="px-4 pb-4">
         <ResourceTabs t={t} />
       </div>
+    </div>
     </div>
   );
 }
