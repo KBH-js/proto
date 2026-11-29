@@ -10,7 +10,6 @@ import {
   HeartPulse,
   PauseCircle,
   Layers,
-  Gauge,
 } from 'lucide-react';
 import { useAppRegistry } from '../registry/appRegistry';
 import { useFederationStore, type RemoteStatus } from '../store/federationStore';
@@ -26,7 +25,6 @@ import { computeWindowVisibility } from '../utils/windowGeometry';
 import { useTranslation, translateAppTitle } from '../i18n';
 import { Tooltip } from '../components/atoms/Tooltip';
 import { HarnessTab } from './inspector/HarnessTab';
-import { PerformanceTab } from './inspector/PerformanceTab';
 
 /**
  * Federation Inspector — makes the runtime Module Federation layer visible.
@@ -142,7 +140,7 @@ export function FederationInspectorApp() {
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-neutral-900 overflow-auto text-gray-800 dark:text-neutral-100">
-      {/* Header + 3-Tab Bar */}
+      {/* Header + Tab Bar */}
       <div className="px-5 pt-4 border-b border-gray-200 dark:border-white/10 bg-gray-50/80 dark:bg-neutral-900">
         <div className="flex items-center gap-3 pb-3">
           <div className="w-10 h-10 rounded-xl bg-gray-200/70 dark:bg-white/10 flex items-center justify-center text-gray-700 dark:text-gray-200">
@@ -159,7 +157,6 @@ export function FederationInspectorApp() {
             [
               { id: 'remotes', label: t('inspector.tabRemotes'), icon: Server },
               { id: 'harness', label: t('inspector.tabHarness'), icon: ShieldCheck },
-              { id: 'perf', label: t('inspector.tabPerf'), icon: Gauge },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -256,7 +253,7 @@ export function FederationInspectorApp() {
           <button
             type="button"
             onClick={runPollingGateDemo}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 dark:text-indigo-300 dark:bg-neutral-900/80 dark:border-indigo-500/30 dark:hover:bg-indigo-500/15 transition-colors"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 bg-white border border-indigo-200 hover:bg-indigo-50 dark:text-indigo-300 dark:bg-neutral-900/80 dark:border-indigo-500/30 dark:hover:bg-indigo-500/15 transition-colors"
           >
             <Layers className="w-3.5 h-3.5" />
             {t('inspector.demoPolling')}
@@ -393,7 +390,6 @@ export function FederationInspectorApp() {
         )}
 
         {activeTab === 'harness' && <HarnessTab />}
-        {activeTab === 'perf' && <PerformanceTab />}
       </div>
     </div>
   );

@@ -74,7 +74,7 @@ export const en: Resources = {
     backToDesktop: 'Switch to Interactive Desktop',
     launchRecovery: 'Launch Fault Recovery Demo',
     launchPolling: 'Launch Polling Gate Demo',
-    launchHarness: 'Open Harness Simulator',
+    launchHarness: 'Open Harness Pipeline',
     bannerNote:
       'Single-page reader & print-friendly view for quick review. Switch back to the interactive MFE desktop anytime to try live demos.',
     pillarsTitle: 'Portfolio Architecture Highlights',
@@ -120,11 +120,8 @@ export const en: Resources = {
     demoRecoveryMobileToast:
       'Injected a Network fault automatically. Click Try Again to verify per-window recovery.',
     demoPollingToast: 'Stacked Network over Compute. Watch visibility-gated polling pause automatically.',
-    demoPollingMobileToast:
-      'Hidden remote polling paused automatically. Split-screen comparison is optimized for desktop viewports.',
     tabRemotes: 'Remotes & Chaos',
     tabHarness: 'Harness & Gates',
-    tabPerf: 'Performance',
     harnessTitle: 'Automated Quality-Gate Pipeline',
     harnessSubtitle:
       'Enforces architectural boundaries from authoring-time hooks through post-deploy CORS smoke.',
@@ -154,45 +151,11 @@ export const en: Resources = {
         desc: 'Checks live Vercel deployments for manifest resolution, CORS headers, and shell boot.',
       },
     },
-    simTitle: 'Custom ESLint Guardrail Simulator',
-    simCaption:
-      'Runs the same checks as local/no-raw-colors and local/no-raw-px to flag token violations live.',
-    simPass: 'Pass — adheres to design token rules.',
-    simFail: 'Blocked (ESLint error)',
-    simSuggest: 'Recommended fix',
-    simPresets: {
-      hex: 'Raw hex color',
-      rgb: 'Raw RGB function',
-      px: 'Tailwind arbitrary px',
-      valid: 'Valid design token',
-    },
-    simSuggestions: {
-      hex: 'Replace with a Tailwind palette token (e.g. bg-slate-800, text-indigo-600) or @proto/shared/theme token.',
-      func: 'Use Tailwind opacity tokens (e.g. bg-red-500/15, dark:bg-white/10) or CSS theme variables.',
-      px: 'Use shared scale classes (text-2xs, text-xs, max-w-56) or a rem arbitrary value like w-[6.25rem].',
-    },
-    perfVitals: 'Live Web Vitals',
-    perfResources: 'Module Federation Resource Chunks',
-    perfRefresh: 'Refresh metrics',
-    perfEmpty: 'No remote chunks recorded yet. Open Network or Compute to inspect transfer metrics.',
-    perfColResource: 'Resource',
-    perfColSize: 'Size',
-    perfColDuration: 'Duration',
-    perfColCache: 'Transfer',
-    perfCaptions: {
-      lcp: 'Largest Contentful Paint',
-      cls: 'Cumulative Layout Shift',
-      domInteractive: 'Navigation timing',
-      loadEvent: 'Full document load',
-    },
-    perfTransferCached: 'cached',
-    perfTransferNetwork: 'network',
     explainer:
       'Each remote is registered at boot from URLs in the manifest. Fault injection reproduces a broken chunk after redeploy; only the affected window fails and recovers on retry.',
   },
   about: {
     role: 'Frontend Engineer · 5 years',
-    hiringStatus: 'Open to Senior FE · Platform Architecture Roles',
     sendEmail: 'Send email',
     scopeNote:
       'A standalone implementation of the micro-frontend web shell architecture designed in production, built without proprietary code.',
@@ -247,16 +210,16 @@ export const en: Resources = {
       },
       dashboards: {
         title: 'Cloud dashboards · 5s polling gate · Cross-MFE deep-links',
-        desc: 'Network and Compute run as independent remotes with a shared 5-second visibility-gated polling loop, optimistic Compute power actions (Start/Stop/Reboot with outage rollback), and Cross-MFE deep-links from Compute networks & floating IPs directly into Network.',
+        desc: 'Network and Compute run as independent remotes with a shared 5-second visibility-gated polling loop, optimistic Compute power actions (Start/Stop with outage rollback), and Cross-MFE deep-links from Compute networks & floating IPs directly into Network.',
       },
       verification: {
         title: 'Authoring-time harnesses and CI verification gates',
-        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, Playwright E2E, and WCAG 2.1 AA axe gates run on every PR. Try the live rule simulator in the Inspector Harness tab.',
+        desc: 'Custom ESLint rules blocking raw colors and px literals, a type-mirrored ko/en i18n schema, Vitest/MSW tests, Playwright E2E, and WCAG 2.1 AA axe gates run on every PR. The Inspector Harness tab walks through each stage.',
       },
     },
     act: {
       inspector: 'Open Inspector',
-      harnessSim: 'Harness simulator',
+      harness: 'Harness pipeline',
       network: 'Open Network',
       compute: 'Open Compute',
       crossMfe: 'Compute · Cross-MFE',

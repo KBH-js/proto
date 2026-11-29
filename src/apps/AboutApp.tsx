@@ -90,7 +90,7 @@ const DEMOS: DemoItem[] = [
     key: 'verification',
     icon: FlaskConical,
     actions: [
-      { kind: 'inspector', tab: 'harness', labelKey: 'about.act.harnessSim' },
+      { kind: 'inspector', tab: 'harness', labelKey: 'about.act.harness' },
       { kind: 'link', href: `${portfolioConfig.repo}/actions`, labelKey: 'about.act.ci' },
       {
         kind: 'link',
@@ -180,7 +180,9 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
           onClick={() =>
             action.scenario === 'recovery' ? runFaultRecoveryDemo() : runPollingGateDemo()
           }
-          className={`${base} text-amber-700 dark:text-amber-300`}
+          className={`${base} text-amber-700 dark:text-amber-300 ${
+            action.scenario === 'polling' ? 'max-md:hidden' : ''
+          }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
           {t(action.labelKey)}
@@ -235,7 +237,7 @@ export function AboutApp() {
     { label: 'LinkedIn', href: portfolioConfig.links.linkedin, icon: Linkedin },
   ];
 
-  const openHarnessSimulator = () => {
+  const openHarnessTab = () => {
     setActiveInspectorTab('harness');
     openWindow('inspector', 'Inspector');
   };
@@ -247,18 +249,9 @@ export function AboutApp() {
         <div className="max-w-3xl mx-auto">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
-                  {portfolioConfig.owner.name}
-                </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-400/25">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"
-                    aria-hidden="true"
-                  />
-                  {t('about.hiringStatus')}
-                </span>
-              </div>
+              <h1 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+                {portfolioConfig.owner.name}
+              </h1>
               <p className="text-sm text-gray-600 dark:text-gray-300 mt-0.5">{t('about.role')}</p>
             </div>
 
@@ -375,18 +368,18 @@ export function AboutApp() {
               <button
                 type="button"
                 onClick={runPollingGateDemo}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-indigo-200 dark:border-indigo-500/30 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-indigo-200 dark:border-indigo-500/30 text-xs font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition-colors"
               >
                 <Activity className="w-3.5 h-3.5" />
                 {t('about.act.demoPolling')}
               </button>
               <button
                 type="button"
-                onClick={openHarnessSimulator}
+                onClick={openHarnessTab}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-violet-200 dark:border-violet-500/30 text-xs font-medium text-violet-700 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/15 transition-colors"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                {t('about.act.harnessSim')}
+                {t('about.act.harness')}
               </button>
               <button
                 type="button"

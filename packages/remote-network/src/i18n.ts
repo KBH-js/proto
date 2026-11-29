@@ -71,10 +71,6 @@ const ko = {
   openedFromCompute: 'Compute에서 이동됨: {{query}}',
   dismissBanner: '닫기',
   // search & filter
-  searchPlaceholder: '네트워크 검색...',
-  filterAll: '전체',
-  filterActive: '활성',
-  filterIssues: '이상',
 };
 
 // ko is the source shape; its value types widen to `string` (no `as const`),
@@ -133,10 +129,6 @@ const en: Dict = {
   empty: 'No items',
   openedFromCompute: 'Opened from Compute: {{query}}',
   dismissBanner: 'Dismiss',
-  searchPlaceholder: 'Search networks...',
-  filterAll: 'All',
-  filterActive: 'Active',
-  filterIssues: 'Issues',
 };
 
 const dictionaries: Record<Locale, Dict> = { ko, en };

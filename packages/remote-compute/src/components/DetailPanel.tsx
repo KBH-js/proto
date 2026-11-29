@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowUpRight, Play, RotateCw, Square, X } from 'lucide-react';
+import { AlertTriangle, ArrowUpRight, Play, Square, X } from 'lucide-react';
 import { computeApi } from '../data/computeApi';
 import type { Server, ServerAction } from '../data/types';
 import type { TFunction } from '../i18n';
@@ -82,7 +82,7 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
   const actionsDisabled = server.locked || actionMutation.isPending;
   const lockedTitle = server.locked ? t('actionLockedTip') : undefined;
   const showStart = server.status === 'SHUTOFF' || server.status === 'PAUSED';
-  const showStopAndReboot = server.status === 'ACTIVE';
+  const showStop = server.status === 'ACTIVE';
 
   const triggerAction = (action: ServerAction) => {
     actionMutation.mutate({ serverId: server.id, action });
@@ -132,7 +132,7 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
             {server.tenant} · {server.host}
           </span>
         </div>
-        {(showStart || showStopAndReboot) && (
+        {(showStart || showStop) && (
           <div className="flex flex-shrink-0 items-center gap-1.5">
             {showStart && (
               <button
@@ -147,31 +147,18 @@ export function DetailPanel({ server, t }: { server: Server | null; t: TFunction
                 {t('actionStart')}
               </button>
             )}
-            {showStopAndReboot && (
-              <>
-                <button
-                  type="button"
-                  data-testid="action-stop"
-                  disabled={actionsDisabled}
-                  title={lockedTitle}
-                  onClick={() => triggerAction('stop')}
-                  className="inline-flex items-center gap-1 rounded-md bg-danger/15 px-2 py-1 text-2xs font-semibold text-danger transition-colors hover:bg-danger/25 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Square className="h-3 w-3" aria-hidden="true" />
-                  {t('actionStop')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="action-reboot"
-                  disabled={actionsDisabled}
-                  title={lockedTitle}
-                  onClick={() => triggerAction('reboot')}
-                  className="inline-flex items-center gap-1 rounded-md bg-sunken px-2 py-1 text-2xs font-semibold text-body transition-colors hover:bg-line disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <RotateCw className="h-3 w-3" aria-hidden="true" />
-                  {t('actionReboot')}
-                </button>
-              </>
+            {showStop && (
+              <button
+                type="button"
+                data-testid="action-stop"
+                disabled={actionsDisabled}
+                title={lockedTitle}
+                onClick={() => triggerAction('stop')}
+                className="inline-flex items-center gap-1 rounded-md bg-danger/15 px-2 py-1 text-2xs font-semibold text-danger transition-colors hover:bg-danger/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Square className="h-3 w-3" aria-hidden="true" />
+                {t('actionStop')}
+              </button>
             )}
           </div>
         )}

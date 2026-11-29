@@ -45,7 +45,7 @@ describe('computeApi REST contract (MSW)', () => {
     expect(summary.hypervisors).toBeGreaterThan(0);
   });
 
-  it('performAction executes stop/start/reboot through MSW POST endpoint', async () => {
+  it('performAction executes stop/start through MSW POST endpoint', async () => {
     (globalThis as { window?: unknown }).window = { __PROTO_COMPUTE_MSW__: true };
 
     const stopped = await computeApi.performAction('srv-0001', 'stop');
@@ -56,9 +56,6 @@ describe('computeApi REST contract (MSW)', () => {
     expect(started.status).toBe('ACTIVE');
     expect(started.powerState).toBe('RUNNING');
 
-    const rebooted = await computeApi.performAction('srv-0001', 'reboot');
-    expect(rebooted.status).toBe('ACTIVE');
-    expect(Number.isNaN(Date.parse(rebooted.launchedAt))).toBe(false);
   });
 
   it('performAction surfaces 409 for locked instances and 404 for missing ones via MSW', async () => {

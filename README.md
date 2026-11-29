@@ -20,9 +20,9 @@
 - **런타임 동적 매니페스트 등록**: 호스트는 빌드 타임에 원격 앱을 선언하지 않습니다. 부팅 시 `remotes.manifest.json`을 조회해 Module Federation 2.x 런타임 API(`registerRemotes`)로 등록합니다. 온프레미스·SaaS 등 배포 환경별 주소 차이에 호스트 재빌드 없이 대응합니다.
 - **창 단위 장애 격리 및 복구**: 개별 원격 앱의 로드·런타임 오류를 창별 `ErrorBoundary`로 격리합니다. 장애 복구 시 `registerRemotes(..., { force: true })`로 컨테이너 캐시를 초기화하고, 페이지 새로고침 없이 실패한 창만 다시 로드합니다.
 - **단일 스토어 창 시스템**: 창 포커스, z-index 정규화, 최소화/최대화, 화면 가장자리 스냅, `localStorage` 배치 복원을 Zustand 단일 스토어(`windowStore`)로 일원화했습니다.
-- **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링과 검색/상태 필터·텔레메트리 스파크라인을 적용하고, Compute 인스턴스 전원 제어(`Start`/`Stop`/`Reboot`)의 낙관적 업데이트·롤백, 가시성 게이트(`host:visibility-changed`), Compute ↔ Network 간 Cross-MFE 딥링크 브리지(`host:request-navigate` / `host:navigate-app`)를 포함합니다.
+- **클라우드 리소스 대시보드 및 5초 폴링 게이트**: Network(:5003)와 Compute(:5004) 대시보드를 독립 배포 원격 앱으로 구성했습니다. TanStack Query 상태 쿼리 전체에 5초 폴링을 적용하고, Compute 인스턴스 전원 제어(`Start`/`Stop`)의 낙관적 업데이트·롤백, 가시성 게이트(`host:visibility-changed`), Compute ↔ Network 간 Cross-MFE 딥링크 브리지(`host:request-navigate` / `host:navigate-app`)를 포함합니다.
 - **리크루터·파워유저 친화 탐색 (`⌘K` · Simple View · 1-Click 데모 · URL 딥링킹)**: `Cmd/Ctrl+K` Spotlight 커맨드 팔레트 및 전역 창 단축키(`Alt+W`, `Alt+[`/`]`), OS 창 조작 없이 스크롤·인쇄(PDF)로 요약·경력·이력서를 볼 수 있는 일반 웹 모드(`?view=reader`, 모바일 뷰포트 자동 기본 진입), 특정 앱/데모로 바로 진입하는 URL 쿼리(`?app=resume`, `?demo=recovery`), 1-Click Guided Demo를 제공합니다.
-- **하네스 · 성능 계측 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트(호스트·팔레트·인스펙터·원격 대시보드)가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` / `Performance` 탭에서 실시간 가드레일 시뮬레이션과 `Timing-Allow-Origin` 기반 MF 청크·Web Vitals 계측을 직접 확인할 수 있습니다. 자세한 내용은 [e2e/TESTING.md](./e2e/TESTING.md)를 참고하세요.
+- **하네스 및 CI 검증 게이트**: raw 컬러·px를 차단하는 커스텀 ESLint 룰(`local/no-raw-colors`, `local/no-raw-px`), `ko`/`en` 타입 미러 i18n, Vitest+MSW 통합 테스트, Playwright E2E 및 `@axe-core/playwright` WCAG 2.1 AA 접근성 게이트(호스트·팔레트·인스펙터·원격 대시보드)가 PR마다 자동 실행되며, `Inspector` 앱의 `Harness & Gates` 탭에서 단계별 구성을 확인할 수 있습니다. 자세한 내용은 [e2e/TESTING.md](./e2e/TESTING.md)를 참고하세요.
 
 ## Architecture
 

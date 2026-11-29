@@ -47,7 +47,7 @@ test('Desktop + About window has no critical/serious WCAG 2.1 AA violations in d
   expectNoSeriousViolations(lightResults);
 });
 
-test('Federation Inspector tabs (Remotes, Harness, Performance) have no critical/serious WCAG 2.1 AA violations', async ({
+test('Federation Inspector tabs (Remotes, Harness) have no critical/serious WCAG 2.1 AA violations', async ({
   page,
 }) => {
   await bootDesktop(page);
@@ -61,14 +61,9 @@ test('Federation Inspector tabs (Remotes, Harness, Performance) have no critical
   expectNoSeriousViolations(remotesResults);
 
   await inspectorRegion.getByTestId('inspector-tab-harness').click();
-  await expect(inspectorRegion.getByTestId('harness-sim-result')).toBeVisible();
+  await expect(inspectorRegion.getByText('Automated Quality-Gate Pipeline')).toBeVisible();
   const harnessResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expectNoSeriousViolations(harnessResults);
-
-  await inspectorRegion.getByTestId('inspector-tab-perf').click();
-  await expect(inspectorRegion.getByTestId('perf-vital-lcp')).toBeVisible();
-  const perfResults = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-  expectNoSeriousViolations(perfResults);
 });
 
 test('Command Palette and federated Compute/Network dashboards have no critical/serious WCAG 2.1 AA violations', async ({
