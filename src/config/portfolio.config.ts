@@ -19,7 +19,7 @@ export const portfolioConfig = {
    * adding a remote must not require touching this config.
    */
   deployments: {
-    host: 'https://proto-six-iota.vercel.app',
+    host: 'https://kbh-desktop.vercel.app',
   },
 
   resume: {

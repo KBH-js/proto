@@ -12,7 +12,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const SMOKE_URL = process.env.SMOKE_URL;
 if (!SMOKE_URL) {
-  throw new Error('SMOKE_URL is required — e.g. SMOKE_URL=https://proto-six-iota.vercel.app pnpm test:smoke');
+  throw new Error('SMOKE_URL is required — e.g. SMOKE_URL=https://kbh-desktop.vercel.app pnpm test:smoke');
 }
 
 const BYPASS_SECRET = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
