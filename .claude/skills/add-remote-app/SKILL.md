@@ -45,6 +45,13 @@ the corresponding file there and mirror it. Architecture, deployment and trouble
   utility classes (`.bg-surface`, `.bg-panel`, `.text-body`, `.text-accent`)
   into the shared host `<head>` — distinct variable names cause later-loaded
   remotes to overwrite and invalidate earlier remotes' colors.
+- **Scoped utilities**: `tailwind.config.js` MUST set `important: '.remote-<id>'`
+  (selector strategy). Otherwise the remote's unscoped `.hidden` / `.flex` /
+  `.grid-cols-1` override the host's responsive variants once the remote
+  loads. Utilities then match only DESCENDANTS of the scope element, so
+  `.remote-<id>` is a bare `display: contents` wrapper (set in `index.css`)
+  and the styled root div sits inside it; the standalone `App.tsx` wraps its
+  own chrome in the same class.
 
 ## Step 1 — Scaffold `packages/remote-<id>`
 

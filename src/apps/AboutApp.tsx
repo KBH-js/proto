@@ -21,6 +21,7 @@ import { useWindowStore } from '../store/windowStore';
 import { usePrefsStore } from '../store/prefsStore';
 import { useFederationStore, type InspectorTab } from '../store/federationStore';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../federation/demoScenarios';
+import { useIsSmallScreen } from '../hooks/useIsSmallScreen';
 import { useCopyEmail } from '../hooks/useCopyEmail';
 import { useTranslation, type TFunction } from '../i18n';
 import { portfolioConfig } from '../config/portfolio.config';
@@ -96,6 +97,10 @@ const DEMOS: DemoItem[] = [
 function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
   const openWindow = useWindowStore((s) => s.openWindow);
   const setActiveInspectorTab = useFederationStore((s) => s.setActiveInspectorTab);
+  const smallScreen = useIsSmallScreen();
+
+  // The polling demo compares two windows side by side — desktop only.
+  if (action.kind === 'demo' && action.scenario === 'polling' && smallScreen) return null;
 
   const base =
     'lg-text inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium hover:brightness-110 transition-[filter]';
@@ -128,9 +133,7 @@ function DemoActionButton({ action, t }: { action: DemoAction; t: TFunction }) {
           onClick={() =>
             action.scenario === 'recovery' ? runFaultRecoveryDemo() : runPollingGateDemo()
           }
-          className={`${base} text-amber-700 dark:text-amber-300 ${
-            action.scenario === 'polling' ? 'max-md:hidden' : ''
-          }`}
+          className={`${base} text-amber-700 dark:text-amber-300`}
         >
           <Sparkles className="w-3.5 h-3.5" />
           {t(action.labelKey)}

@@ -27,6 +27,7 @@ import {
   STACK_GROUPS,
 } from '../../config/portfolioData';
 import { runFaultRecoveryDemo, runPollingGateDemo } from '../../federation/demoScenarios';
+import { useIsSmallScreen } from '../../hooks/useIsSmallScreen';
 
 const PILLAR_KEYS = ['federation', 'recovery', 'windowing', 'dashboards', 'verification'] as const;
 
@@ -66,6 +67,8 @@ export function ReaderLayout() {
   const toggleLocale = usePrefsStore((s) => s.toggleLocale);
   const setViewMode = usePrefsStore((s) => s.setViewMode);
   const copyEmail = useCopyEmail();
+  // The polling demo compares two windows side by side — desktop only.
+  const smallScreen = useIsSmallScreen();
 
   const pdfUrl = portfolioConfig.resume.pdfUrl;
 
@@ -165,14 +168,16 @@ export function ReaderLayout() {
                 <ShieldCheck className="w-3.5 h-3.5" />
                 {t('reader.launchRecovery')}
               </button>
-              <button
-                type="button"
-                onClick={() => void handleLaunchPolling()}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
-              >
-                <Activity className="w-3.5 h-3.5" />
-                {t('reader.launchPolling')}
-              </button>
+              {!smallScreen && (
+                <button
+                  type="button"
+                  onClick={() => void handleLaunchPolling()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/15 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:bg-gray-50 dark:hover:bg-neutral-800 transition-colors"
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  {t('reader.launchPolling')}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleLaunchHarness}
