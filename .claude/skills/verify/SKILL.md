@@ -45,3 +45,8 @@ recover on retry after restore.
 Detailed per-step commands and expected output live in
 `.claude/skills/add-remote-app/SKILL.md`, **Step 3 — Verify** — reference it
 rather than improvising.
+
+Test layers, the per-suite inventory, E2E topology and the deploy-smoke
+setup are documented in [`e2e/TESTING.md`](../../../e2e/TESTING.md) — read
+it when a gate fails or when adding/renaming a suite (keep its tables in
+sync in the same PR).
