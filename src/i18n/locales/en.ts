@@ -164,22 +164,22 @@ export const en: Resources = {
     metrics: {
       microApps: 'Micro apps integrated on-prem',
       compilerMemos: 'Manual memos removed via Compiler',
-      verifyWait: 'Daily local verify wait (p50)',
+      verifyWait: 'Daily local gate time (p50)',
       orgMembers: 'Org picker virtualized members',
     },
     profileTitle: 'Profile & Experience',
     summary:
-      'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-agent workflows, I define module boundaries in code and types and enforce production quality from authoring-time harnesses (hooks and lint rules) through CI gates.',
+      'Frontend engineer focused on module boundaries across multi-app architectures and automated verification pipelines. In parallel AI-assisted workflows, I define system boundaries with ADRs and enforce code quality from lint ratchets and static rule checks through CI gates.',
     experience: {
       aiPlatform: {
         title: 'Autonomous AI Agent Platform (2026.08 - Present · ThakiCloud Korea)',
-        role: 'Desktop renderer reuse, LLM proxy & HITL approval path, CI & harness pipeline lead',
-        desc: 'Reused the web frontend as a desktop renderer separated from the local execution loop. Designed the server LLM proxy and unified HITL approval path, built a design-to-code intake pipeline, and reconnected ~100 dormant verification gates to CI, then optimized the merge queue to cut daily median local verification wait time (p50) from 3.5h to 0.5h.',
+        role: 'Desktop renderer architecture, LLM proxy & HITL policy path, CI & merge-queue optimization',
+        desc: 'Reused the existing web frontend as the desktop renderer for a single UI across web and desktop while isolating the local execution loop. Defined the server LLM proxy, shared server-side policy evaluation for HITL approvals, and a design-to-code intake pipeline. Audited 100+ unwired verification gates into required and Nightly pipelines, optimized the merge queue, and removed redundant local pre-verification to cut daily local gate time (p50) from ~3.5h to 0.5h.',
       },
       cloudPlatform: {
         title: 'Cloud Management Platform (2025.07 - 2026.08 · ThakiCloud Korea)',
-        role: 'MFE web shell architecture, React Compiler migration, Vitest & Playwright test infrastructure',
-        desc: 'Validated feasibility with a 2-week PoC and a self-authored PRD, then integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Built 166 Vitest/MSW integration test files plus Playwright E2E infrastructure, and added tag-scoped queries to the internal Swagger MCP, cutting agent API context by up to 95%.',
+        role: 'MFE web shell architecture, React Compiler migration, Vitest & Playwright testing & CI',
+        desc: 'Validated feasibility with a 2-week PoC and a self-authored PRD, then integrated 10+ independently deployed micro apps into a single web shell, reaching the first on-premise customer installation in Sep 2026. Authored 160+ Vitest (unit/integration) and Playwright E2E test files, established E2E Page Object Models and a testing playbook, and added tag-based filtering to an internal Swagger MCP server, cutting agent API context by ~95%.',
       },
       tmax: {
         title: 'Shared Core Library (2021.04 - 2024.11 · Tmax ANC)',
@@ -231,7 +231,7 @@ export const en: Resources = {
       },
       compiler: {
         title: 'React Compiler migration and lint-error promotion',
-        desc: 'While removing ~2,400 manual memoizations across 10+ packages, react-hook-form watch() clashed with compiler caching and froze updates. Switching to useWatch() and promoting the rule to a lint error prevented regressions; the remote retry wrapper here similarly lives in useState rather than useMemo (WindowFrame).',
+        desc: 'While removing ~2,400 manual memoizations across 10+ packages, react-hook-form watch() clashed with compiler caching and froze updates. Switching to useWatch() and promoting the corresponding lint rule to error addressed the issue; the remote retry wrapper here similarly lives in useState rather than useMemo (WindowFrame).',
       },
     },
     stackTitle: 'Tech Stack',
